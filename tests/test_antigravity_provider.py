@@ -5,6 +5,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from pixelle_video.services.llm_providers.compatibility import Compatibility
 from unittest.mock import AsyncMock, patch
 
 from streamlit.testing.v1 import AppTest
@@ -27,6 +28,7 @@ class AntigravityTests(unittest.IsolatedAsyncioTestCase):
         cfg = PixelleVideoConfig(llm={"provider": "antigravity", "antigravity_timeout_s": 75})
         self.enterContext(patch.object(config_manager, "config", cfg))
         self.enterContext(patch.object(agy, "executable", return_value="agy.exe"))
+        self.enterContext(patch.object(agy, "check_cli", new_callable=AsyncMock))
         self.cli = self.enterContext(patch.object(agy, "run_cli", side_effect=self.fake))
         self.forbidden = [self.enterContext(patch("pixelle_video.services.llm_providers." + name,
                                                   side_effect=AssertionError))
@@ -47,8 +49,6 @@ class AntigravityTests(unittest.IsolatedAsyncioTestCase):
 
     async def fake(self, argv, data, cwd, timeout, **kwargs):
         self.root = Path(cwd)
-        if "--version" in argv:
-            return 0, b"1.6.6\n", b""
         if "login" in argv:
             self.assertEqual(argv[1:], ["login", "--status"])
             return self.login, b"", b""
@@ -93,7 +93,7 @@ class AntigravityTests(unittest.IsolatedAsyncioTestCase):
         self.result.update(num_turns=2, structured_output={"narrations": ["A", "B", "C"]})
         self.assertEqual(await generate_narrations_from_topic(self.llm, "AI", 3), ["A", "B", "C"])
         self.assertEqual(len(self.writer.payload.splitlines()), 1)
-        self.assertEqual(self.cli.await_count, 3)
+        self.assertEqual(self.cli.await_count, 2)
 
     async def test_second_result_is_rejected(self):
         self.steps.append({"event": "result", "result": self.result})
@@ -124,13 +124,13 @@ class AntigravityTests(unittest.IsolatedAsyncioTestCase):
         self.login = 1
         with self.assertRaises(agy.AuthenticationError):
             await self.llm("hi")
-        self.assertEqual(self.cli.await_count, 2)
+        self.assertEqual(self.cli.await_count, 1)
 
     async def test_quota_no_retry(self):
         self.result = {"status": "ERROR", "error": "quota exceeded"}
         with self.assertRaises(agy.QuotaExceeded):
             await self.llm("hi")
-        self.assertEqual(self.cli.await_count, 3)
+        self.assertEqual(self.cli.await_count, 2)
 
     async def test_timeout_and_cancel(self):
         for error in (agy.ProviderTimeout, asyncio.CancelledError):
@@ -143,7 +143,7 @@ class AntigravityTests(unittest.IsolatedAsyncioTestCase):
     async def test_probe(self):
         self.result["response"] = "ANTIGRAVITY_OK"
         self.assertTrue((await self.llm.probe()).available)
-        self.assertEqual(self.cli.await_count, 3)
+        self.assertEqual(self.cli.await_count, 2)
 
     async def test_switching(self):
         with provider_scope() as cfg:
@@ -183,6 +183,7 @@ class SettingsTests(unittest.TestCase):
             for name in ("openai", "ark", "dashscope", "kling"):
                 config_manager.set_api_provider_config(name, {"base_url": f"https://{name}.invalid/v1"})
             media = config_manager.config.api_providers.model_dump()
+            self.enterContext(patch("web.components.cli_status._status", return_value=Compatibility("1.2.3", False)))
             app = AppTest.from_string("""
 from unittest.mock import patch
 import streamlit as st

@@ -1,6 +1,7 @@
 import asyncio
 import json
 from pathlib import Path
+from pixelle_video.services.llm_providers.compatibility import Compatibility
 import tempfile
 import unittest
 from unittest.mock import AsyncMock, patch
@@ -33,6 +34,7 @@ class TestCopilotProvider(unittest.IsolatedAsyncioTestCase):
         })
         self.enterContext(patch.object(config_manager, "config", self.config))
         self.enterContext(patch.object(copilot, "executable", return_value=r"C:\Copilot\copilot.exe"))
+        self.enterContext(patch.object(copilot, "check_cli", new_callable=AsyncMock))
         self.cli = self.enterContext(patch.object(copilot, "run_cli", AsyncMock(return_value=(0, b"answer", b""))))
         self.client = self.enterContext(
             patch("pixelle_video.services.llm_providers.openai_compatible.AsyncOpenAI")
@@ -199,6 +201,7 @@ class TestCopilotSettings(unittest.TestCase):
             patch.object(copilot, "executable", return_value=r"C:\Copilot\copilot.exe"),
             patch.object(copilot, "run_cli", new_callable=AsyncMock) as cli,
         ):
+            self.enterContext(patch("web.components.cli_status._status", return_value=Compatibility("1.2.3", False)))
             app = AppTest.from_string("""
 from unittest.mock import patch
 import streamlit as st

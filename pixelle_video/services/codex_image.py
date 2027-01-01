@@ -1,4 +1,4 @@
-"""Local-only image tool via Codex CLI 0.180.0. Never retry across transports."""
+"""Local-only image tool via Codex CLI. Never retry across transports."""
 import base64
 import hashlib
 import io
@@ -487,12 +487,7 @@ async def native_image(prompt, timeout_s, *, diagnostics=None, transport="app-se
         root = Path(tmp).resolve()
         if any((p / ".git").exists() or (p / "AGENTS.md").exists() for p in root.parents):
             raise Unavailable("Image directory inherits project context")
-        await CodexProvider(None)._check(exe, tmp)
-        code, out, _ = await run_cli([exe, *FLAGS, "features", "list"], b"", tmp, 10)
-        features = {p[0]: p[-1] for line in out.splitlines() if len(p := line.split()) >= 3}
-        if (code or features.get(b"image_generation") != b"true"
-                or any(features.get(k.encode()) != b"false" for k in TOOLS_OFF)):
-            raise UnsupportedCapability("Cannot verify isolated image feature set")
+        await CodexProvider(None)._check(exe, tmp, transport)
         if transport == "exec":
             if not prompt or not prompt.startswith("$imagegen "):
                 raise UnsupportedCapability("Missing image request")

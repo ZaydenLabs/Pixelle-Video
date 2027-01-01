@@ -5,9 +5,11 @@ import subprocess
 import tempfile
 import threading
 import time
+from contextlib import ExitStack
 from pathlib import Path
 
 from .base import InvalidResponse, Unavailable, ProviderTimeout, UnsupportedCapability
+from .cli_install import Executable, verified
 
 
 def _run(argv, data, cwd, deadline, cancelled, protocol=None, diagnostics=None, image_exec=False):
@@ -41,7 +43,13 @@ def _run(argv, data, cwd, deadline, cancelled, protocol=None, diagnostics=None, 
             host = Path(argv[0]).with_name("codex-code-mode-host.exe")
             if not host.is_file() or host.resolve() != host:
                 raise Unavailable("Packaged Codex image host unavailable")
-        with WindowsJob(image_host=host) as job:
+        with ExitStack() as locks, WindowsJob(image_host=host) as job:
+            if isinstance(argv[0], Executable):
+                path = Path(argv[0])
+                locks.enter_context(verified(path, pinned=argv[0].identity))
+            if host:
+                locks.enter_context(verified(host))
+            check()
             proc = subprocess.Popen(
                 argv, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                 # DETACHED_PROCESS avoids a hidden conhost consuming the only
