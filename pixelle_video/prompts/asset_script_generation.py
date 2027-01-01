@@ -23,7 +23,7 @@ ASSET_SCRIPT_GENERATION_PROMPT = """You are a professional video script creator.
 {title_section}- Video Intent: {intent}
 - Target Duration: {duration} seconds
 
-## Available Assets (use exact paths in output)
+## Available Assets (use exact asset IDs in output)
 {assets_text}
 
 ## Creation Guidelines
@@ -44,7 +44,7 @@ ASSET_SCRIPT_GENERATION_PROMPT = """You are a professional video script creator.
 ## Output Requirements
 Provide for each scene:
 - scene_number: Scene number (starting from 1)
-- asset_path: Exact path selected from available assets list
+- asset_path: Exact asset ID selected from available assets list
 - narrations: Array containing 1-3 narration sentences
 - duration: Estimated duration (seconds)
 

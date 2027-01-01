@@ -10,284 +10,99 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""
-LLM (Large Language Model) Service - Direct OpenAI SDK implementation
-
-Supports structured output via response_type parameter (Pydantic model).
-"""
-
+"""Public text facade shared by pipelines, WebUI and REST."""
 import json
 import re
-from typing import Optional, Type, TypeVar, Union
+import time
+from collections import Counter
+from typing import Type, TypeVar
 
-from openai import AsyncOpenAI
-from pydantic import BaseModel
 from loguru import logger
+from pydantic import BaseModel
 
+from .llm_providers import resolve_provider, current_config
+from .llm_providers.base import InvalidResponse, LLMRequest, UnsupportedCapability
 
 T = TypeVar("T", bound=BaseModel)
 
 
 class LLMService:
-    """
-    LLM (Large Language Model) service
-    
-    Direct implementation using OpenAI SDK. No capability layer needed.
-    
-    Supports all OpenAI SDK compatible providers:
-    - OpenAI (gpt-4o, gpt-4o-mini, gpt-3.5-turbo)
-    - Alibaba Qwen (qwen-max, qwen-plus, qwen-turbo)
-    - Anthropic Claude (claude-sonnet-4-5, claude-opus-4, claude-haiku-4)
-    - DeepSeek (deepseek-chat)
-    - Moonshot Kimi (moonshot-v1-8k, moonshot-v1-32k, moonshot-v1-128k)
-    - Ollama (llama3.2, qwen2.5, mistral, codellama) - FREE & LOCAL!
-    - Any custom provider with OpenAI-compatible API
-    
-    Usage:
-        # Direct call
-        answer = await pixelle_video.llm("Explain atomic habits")
-        
-        # With parameters
-        answer = await pixelle_video.llm(
-            prompt="Explain atomic habits in 3 sentences",
-            temperature=0.7,
-            max_tokens=2000
-        )
-    """
-    
     def __init__(self, config: dict):
-        """
-        Initialize LLM service
-        
-        Args:
-            config: Full application config dict (kept for backward compatibility)
-        """
-        # Note: We no longer cache config here to support hot reload
-        # Config is read dynamically from config_manager in _get_config_value()
-        self._client: Optional[AsyncOpenAI] = None
-    
-    def _get_config_value(self, key: str, default=None):
-        """
-        Get config value dynamically from config_manager (supports hot reload)
-        
-        Args:
-            key: Config key name
-            default: Default value if not found
-        
-        Returns:
-            Config value
-        """
-        from pixelle_video.config import config_manager
-        return getattr(config_manager.config.llm, key, default)
-    
-    def _create_client(
-        self,
-        api_key: Optional[str] = None,
-        base_url: Optional[str] = None,
-    ) -> AsyncOpenAI:
-        """
-        Create OpenAI client
-        
-        Args:
-            api_key: API key (optional, uses config if not provided)
-            base_url: Base URL (optional, uses config if not provided)
-        
-        Returns:
-            AsyncOpenAI client instance
-        """
-        # Get API key (priority: parameter > config)
-        final_api_key = (
-            api_key
-            or self._get_config_value("api_key")
-            or "dummy-key"  # Ollama doesn't need real key
-        )
-        
-        # Get base URL (priority: parameter > config)
-        final_base_url = (
-            base_url
-            or self._get_config_value("base_url")
-        )
-        
-        # Create client
-        client_kwargs = {"api_key": final_api_key}
-        if final_base_url:
-            client_kwargs["base_url"] = final_base_url
-        
-        return AsyncOpenAI(**client_kwargs)
-    
-    async def __call__(
-        self,
-        prompt: str,
-        api_key: Optional[str] = None,
-        base_url: Optional[str] = None,
-        model: Optional[str] = None,
-        temperature: float = 0.7,
-        max_tokens: int = 2000,
-        response_type: Optional[Type[T]] = None,
-        **kwargs
-    ) -> Union[str, T]:
-        """
-        Generate text using LLM
-        
-        Args:
-            prompt: The prompt to generate from
-            api_key: API key (optional, uses config if not provided)
-            base_url: Base URL (optional, uses config if not provided)
-            model: Model name (optional, uses config if not provided)
-            temperature: Sampling temperature (0.0-2.0). Lower is more deterministic.
-            max_tokens: Maximum tokens to generate
-            response_type: Optional Pydantic model class for structured output.
-                          If provided, returns parsed model instance instead of string.
-            **kwargs: Additional provider-specific parameters
-        
-        Returns:
-            Generated text (str) or parsed Pydantic model instance (if response_type provided)
-        
-        Examples:
-            # Basic text generation
-            answer = await pixelle_video.llm("Explain atomic habits")
-            
-            # Structured output with Pydantic model
-            class MovieReview(BaseModel):
-                title: str
-                rating: int
-                summary: str
-            
-            review = await pixelle_video.llm(
-                prompt="Review the movie Inception",
-                response_type=MovieReview
-            )
-            print(review.title)  # Structured access
-        """
-        # Create client (new instance each time to support parameter overrides)
-        client = self._create_client(api_key=api_key, base_url=base_url)
-        
-        # Get model (priority: parameter > config)
-        final_model = (
-            model
-            or self._get_config_value("model")
-            or "gpt-3.5-turbo"  # Default fallback
-        )
-        
-        logger.debug(f"LLM call: model={final_model}, base_url={client.base_url}, response_type={response_type}")
-        
-        try:
-            if response_type is not None:
-                # Structured output mode - try beta.chat.completions.parse first
-                return await self._call_with_structured_output(
-                    client=client,
-                    model=final_model,
-                    prompt=prompt,
-                    response_type=response_type,
-                    temperature=temperature,
-                    max_tokens=max_tokens,
-                    **kwargs
-                )
-            else:
-                # Standard text output mode
-                response = await client.chat.completions.create(
-                    model=final_model,
-                    messages=[{"role": "user", "content": prompt}],
-                    temperature=temperature,
-                    max_tokens=max_tokens,
-                    **kwargs
-                )
-                
-                raw_content = response.choices[0].message.content
-                result = raw_content if isinstance(raw_content, str) else ""
-                logger.debug(f"LLM response length: {len(result)} chars")
-                if not result or not result.strip():
-                    logger.warning(
-                        f"LLM returned empty text content (model={final_model}, base_url={client.base_url})"
-                    )
-                
-                return result
-        
-        except Exception as e:
-            logger.error(f"LLM call error (model={final_model}, base_url={client.base_url}): {e}")
-            raise
-    
-    async def _call_with_structured_output(
-        self,
-        client: AsyncOpenAI,
-        model: str,
-        prompt: str,
-        response_type: Type[T],
-        temperature: float,
-        max_tokens: int,
-        **kwargs
-    ) -> T:
-        """
-        Call LLM with structured output support
-        
-        Uses JSON schema instruction appended to prompt for maximum compatibility
-        across all OpenAI-compatible providers (Qwen, DeepSeek, etc.).
-        
-        Args:
-            client: OpenAI client
-            model: Model name
-            prompt: The prompt
-            response_type: Pydantic model class
-            temperature: Sampling temperature
-            max_tokens: Max tokens
-            **kwargs: Additional parameters
-        
-        Returns:
-            Parsed Pydantic model instance
-        """
-        # Build JSON schema instruction and append to prompt
-        json_schema_instruction = self._get_json_schema_instruction(response_type)
-        enhanced_prompt = f"{prompt}\n\n{json_schema_instruction}"
-        
-        # Call LLM with enhanced prompt
-        response = await client.chat.completions.create(
-            model=model,
-            messages=[{"role": "user", "content": enhanced_prompt}],
-            temperature=temperature,
-            max_tokens=max_tokens,
-            **kwargs
-        )
-        raw_content = response.choices[0].message.content
-        content = raw_content if isinstance(raw_content, str) else ""
-        
-        logger.debug(f"Structured output response length: {len(content)} chars")
-        if not content or not content.strip():
-            logger.warning(
-                f"LLM returned empty structured-output content (model={model}, base_url={client.base_url})"
-            )
-        
-        # Parse JSON from response content
-        return self._parse_response_as_model(content, response_type)
-    
-    def _get_json_schema_instruction(self, response_type: Type[T]) -> str:
-        """
-        Generate JSON schema instruction for LLM fallback mode
-        
-        Args:
-            response_type: Pydantic model class
-        
-        Returns:
-            Formatted instruction string with JSON schema
-        """
-        try:
-            # Get JSON schema from Pydantic model
-            schema = response_type.model_json_schema()
-            schema_str = json.dumps(schema, indent=2, ensure_ascii=False)
-            
-            return f"""## IMPORTANT: JSON Output Format Required
-You MUST respond with ONLY a valid JSON object (no markdown, no extra text).
-The JSON must strictly follow this schema:
+        self.invocations = Counter()
+        self.token_usage = Counter()
 
-```json
-{schema_str}
-```
+    @property
+    def active(self):
+        return current_config().active_model
 
-Output ONLY the JSON object, nothing else."""
-        except Exception as e:
-            logger.warning(f"Failed to generate JSON schema: {e}")
-            return """## IMPORTANT: JSON Output Format Required
-You MUST respond with ONLY a valid JSON object (no markdown, no extra text)."""
-    
+    @property
+    def capabilities(self):
+        return resolve_provider(current_config()).capabilities
+
+    async def probe(self):
+        return await resolve_provider(current_config()).probe()
+
+    async def __call__(self, prompt: str, api_key: str | None = None,
+                       base_url: str | None = None, model: str | None = None,
+                       temperature: float = 0.7, max_tokens: int = 2000,
+                       response_type: type[T] | None = None, *,
+                       json_schema: dict | None = None, operation: str = "text",
+                       **kwargs) -> str | T:
+        cfg = current_config().model_copy()
+        if not isinstance(prompt, str) or kwargs.get("stream") or "images" in kwargs:
+            raise UnsupportedCapability("Expected a non-streaming text request")
+        agent = cfg.provider != "api"
+        if agent:
+            provider_name = {"codex": "Codex CLI", "copilot": "GitHub Copilot CLI",
+                             "antigravity": "Antigravity CLI"}[cfg.provider]
+            if api_key is not None or base_url is not None or kwargs:
+                raise UnsupportedCapability(f"{provider_name} does not support API overrides or extra arguments")
+            model = model or (cfg.agent_model if cfg.provider == "codex" else getattr(cfg, cfg.provider + "_model"))
+        else:
+            cfg.api_key = api_key or cfg.api_key
+            cfg.base_url = base_url or cfg.base_url
+            model = model or cfg.model
+        schema = response_type.model_json_schema() if response_type else json_schema
+        provider = resolve_provider(cfg)
+        request = LLMRequest(prompt, model, temperature, max_tokens, schema, kwargs, operation)
+        start = time.monotonic()
+        self.invocations[cfg.provider] += 1
+        call_number = self.invocations[cfg.provider]
+        success = False
+        usage = {}
+        try:
+            result = await provider.generate(request)
+            usage = result.usage
+            self.token_usage.update({(cfg.provider, k): v for k, v in usage.items()})
+            content = result.text
+            if not isinstance(content, str) or not content.strip():
+                raise InvalidResponse("Empty LLM output")
+            if schema and agent:
+                try:
+                    data = json.loads(content)
+                    if response_type:
+                        content = response_type.model_validate(data, strict=True)
+                    else:
+                        if not isinstance(data, dict) or set(data) != set(schema["properties"]):
+                            raise InvalidResponse("Unexpected scene fields")
+                        for key, spec in schema["properties"].items():
+                            values = data[key]
+                            if (not isinstance(values, list) or len(values) != spec["minItems"]
+                                    or any(not isinstance(v, str) or not v.strip() for v in values)):
+                                raise InvalidResponse("Invalid scene list")
+                except (ValueError, KeyError, TypeError):
+                    raise InvalidResponse("Invalid structured CLI response") from None
+            elif response_type:
+                try:
+                    content = self._parse_response_as_model(content, response_type)
+                except ValueError:
+                    raise InvalidResponse("Invalid structured API response") from None
+            success = True
+            return content
+        finally:
+            logger.info("LLM provider={} call={} duration={:.2f}s success={} usage={}",
+                        cfg.provider, call_number, time.monotonic() - start, success, usage)
+
     def _parse_response_as_model(self, content: str, response_type: Type[T]) -> T:
         """
         Parse LLM response content as Pydantic model
@@ -327,23 +142,4 @@ You MUST respond with ONLY a valid JSON object (no markdown, no extra text)."""
             except json.JSONDecodeError:
                 pass
         
-        raise ValueError(f"Failed to parse LLM response as {response_type.__name__}: {content[:200]}...")
-    
-    @property
-    def active(self) -> str:
-        """
-        Get active model name
-        
-        Returns:
-            Active model name
-        
-        Example:
-            print(f"Using model: {pixelle_video.llm.active}")
-        """
-        return self._get_config_value("model", "gpt-3.5-turbo")
-    
-    def __repr__(self) -> str:
-        """String representation"""
-        model = self.active
-        base_url = self._get_config_value("base_url", "default")
-        return f"<LLMService model={model!r} base_url={base_url!r}>"
+        raise InvalidResponse("Expected JSON object")

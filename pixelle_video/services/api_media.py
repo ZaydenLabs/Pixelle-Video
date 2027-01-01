@@ -613,22 +613,19 @@ class APIProviderMediaService:
 {prompt}
 """.strip()
 
+        from pixelle_video.services.llm_providers import current_config
+        from pixelle_video.services.llm_service import LLMService
+
+        llm = self.core.llm if self.core is not None else LLMService(self.config)
         try:
-            from pixelle_video.services.llm_service import LLMService
-
-            llm = LLMService(config_manager.config.model_dump())
-            rewritten = await llm(
-                rewrite_instruction,
-                temperature=0.2,
-                max_tokens=500,
-            )
-            rewritten = self._clean_rewritten_prompt(str(rewritten))
+            rewritten = await llm(rewrite_instruction, temperature=0.2, max_tokens=500)
+            rewritten = self._clean_rewritten_prompt(rewritten)
             if rewritten:
-                logger.info(f"Neutralized API video prompt: {rewritten[:200]}")
                 return rewritten
-        except Exception as exc:
-            logger.warning(f"Failed to neutralize video prompt with LLM; using fallback sanitizer: {exc}")
-
+        except Exception:
+            if current_config().provider in {"codex", "copilot", "antigravity"}:
+                raise
+            logger.warning("Using local prompt sanitizer")
         return self._fallback_neutralize_prompt(prompt)
 
     def _clean_rewritten_prompt(self, text: str) -> str:

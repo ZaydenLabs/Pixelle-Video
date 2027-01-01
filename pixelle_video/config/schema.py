@@ -15,15 +15,32 @@ Configuration schema with Pydantic models
 
 Single source of truth for all configuration defaults and validation.
 """
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 
 class LLMConfig(BaseModel):
     """LLM configuration"""
+    provider: Literal["api", "codex", "copilot", "antigravity"] = "api"
+    agent_model: str = Field(default="", pattern=r"^([A-Za-z0-9][A-Za-z0-9._-]{0,99})?$")
+    timeout_s: int = Field(default=120, ge=10, le=900)
+    copilot_model: str = Field(default="", pattern=r"^([A-Za-z0-9][A-Za-z0-9._-]{0,99})?$")
+    copilot_timeout_s: int = Field(default=300, ge=10, le=1800)
+    antigravity_model: str = Field(default="", pattern=r"^([A-Za-z0-9][A-Za-z0-9._-]{0,99})?$")
+    antigravity_timeout_s: int = Field(default=300, ge=10, le=1800)
     api_key: str = Field(default="", description="LLM API Key")
     base_url: str = Field(default="", description="LLM API Base URL")
     model: str = Field(default="", description="LLM Model Name")
+
+    @property
+    def active_model(self):
+        if self.provider == "codex":
+            return self.agent_model or "codex"
+        if self.provider == "copilot":
+            return self.copilot_model or "auto"
+        if self.provider == "antigravity":
+            return self.antigravity_model or "auto"
+        return self.model
 
 
 class APIProviderCommonConfig(BaseModel):
@@ -120,16 +137,27 @@ class TemplateConfig(BaseModel):
     )
 
 
+class CodexImageConfig(BaseModel):
+    transport: Literal["app-server", "exec"] = "app-server"
+    preferred: bool = False
+    timeout_s: int = Field(default=300, ge=30, le=1800)
+    max_images: int = Field(default=10, ge=1, le=30)
+    style: str = Field(default="Documentary photography, natural light, muted blue and warm amber", max_length=500)
+
+
 class PixelleVideoConfig(BaseModel):
     """Pixelle-Video main configuration"""
     project_name: str = Field(default="Pixelle-Video", description="Project name")
     llm: LLMConfig = Field(default_factory=LLMConfig)
+    codex_image: CodexImageConfig = Field(default_factory=CodexImageConfig)
     api_providers: APIProvidersConfig = Field(default_factory=APIProvidersConfig)
     comfyui: ComfyUIConfig = Field(default_factory=ComfyUIConfig)
     template: TemplateConfig = Field(default_factory=TemplateConfig)
     
     def is_llm_configured(self) -> bool:
         """Check if LLM is properly configured"""
+        if self.llm.provider in {"codex", "copilot", "antigravity"}:
+            return True
         return bool(
             self.llm.api_key and self.llm.api_key.strip() and
             self.llm.base_url and self.llm.base_url.strip() and

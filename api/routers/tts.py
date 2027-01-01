@@ -59,7 +59,6 @@ async def tts_synthesize(
     ```
     """
     try:
-        logger.info(f"TTS synthesis request: {request.text[:50]}...")
         
         # Build TTS parameters
         tts_params = {"text": request.text}

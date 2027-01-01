@@ -55,6 +55,11 @@ test_outputs/
 *.wav
 *.bak
 test_*.py
+!tests/test_agent_provider.py
+!tests/test_agent_ui.py
+!tests/test_antigravity_provider.py
+!tests/test_codex_image.py
+!tests/test_copilot_provider.py
 
 !bgm/default.mp3
 

@@ -24,6 +24,7 @@ if str(_project_root) not in sys.path:
     sys.path.insert(0, str(_project_root))
 
 import streamlit as st
+from web.i18n import tr
 
 # Import state management
 from web.state.session import init_session_state, init_i18n, get_pixelle_video
@@ -58,7 +59,14 @@ def main():
     pixelle_video = get_pixelle_video()
     
     # Render system configuration (LLM + ComfyUI)
+    from pixelle_video.config import config_manager
+    from pixelle_video.services.llm_providers import provider_scope
+    if config_manager.config.llm.provider in {"codex", "copilot", "antigravity"} and st.get_option("server.address") not in ("127.0.0.1", "::1"):
+        st.error(tr("settings.llm.loopback"))
+        st.stop()
     render_advanced_settings()
+    if st.session_state.get("llm_provider") != config_manager.config.llm.provider:
+        st.stop()
     
     # ========================================================================
     # Pipeline Selection & Delegation
@@ -81,7 +89,8 @@ def main():
                 st.caption(pipeline.description)
             
             # Delegate rendering
-            pipeline.render(pixelle_video)
+            with provider_scope():
+                pipeline.render(pixelle_video)
 
 
 if __name__ == "__main__":

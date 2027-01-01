@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="sky" x2="0.85" y2="1">
+      <stop stop-color="#16344c"/><stop offset=".48" stop-color="#182347"/><stop offset="1" stop-color="#100f2b"/>
+    </linearGradient>
+    <pattern id="dots" width="44" height="44" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.8" fill="#e7fbff" opacity=".24"/>
+    </pattern>
+    <path id="wave" d="M-100 1690 Q210 1420 550 1670 T1200 1470" fill="none" stroke="#82edf8" stroke-width="2"/>
+    <g id="band">
+      <use href="#wave"/><use href="#wave" y="20"/><use href="#wave" y="40"/><use href="#wave" y="60"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1080v1920H0z"/>
+  <path fill="url(#dots)" d="M0 0h1080v1920H0z"/>
+  <g opacity=".48">
+    <use href="#band"/><use href="#band" y="80"/><use href="#band" y="160"/>
+    <use href="#band" transform="rotate(180 540 960)"/>
+    <use href="#band" transform="rotate(180 540 920)"/>
+  </g>
+</svg>

@@ -23,6 +23,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional, Callable
 
+from pixelle_video.services.llm_providers import current_config
 from loguru import logger
 
 from pixelle_video.pipelines.base import BasePipeline
@@ -206,7 +207,6 @@ class CustomPipeline(BasePipeline):
         # Example: Generate title using LLM
         from pixelle_video.utils.content_generators import generate_title
         title = await generate_title(self.llm, text, strategy="llm")
-        logger.info(f"Generated title: '{title}'")
         
         # Example: Split or generate narrations
         # Option A: Split by lines (for fixed script)
@@ -254,7 +254,6 @@ class CustomPipeline(BasePipeline):
             # Template doesn't need images - skip image generation entirely
             final_image_prompts = [None] * len(narrations)
             logger.info(f"⚡ Skipped image prompt generation (template doesn't need images)")
-            logger.info(f"   💡 Savings: {len(narrations)} LLM calls + {len(narrations)} image generations")
         
         # ========== Step 3: Create storyboard ==========
         config = StoryboardConfig(
@@ -371,7 +370,6 @@ class CustomPipeline(BasePipeline):
             )
             
             logger.info(f"Custom pipeline completed")
-            logger.info(f"Title: {title}")
             logger.info(f"Duration: {storyboard.total_duration:.2f}s")
             logger.info(f"Size: {file_size / (1024*1024):.2f} MB")
             logger.info(f"Frames: {len(storyboard.frames)}")
@@ -444,8 +442,8 @@ class CustomPipeline(BasePipeline):
                 },
                 
                 "config": {
-                    "llm_model": self.core.config.get("llm", {}).get("model", "unknown"),
-                    "llm_base_url": self.core.config.get("llm", {}).get("base_url", "unknown"),
+                    "llm_model": current_config().active_model,
+                    "llm_provider": current_config().provider,
                     "comfyui_url": self.core.config.get("comfyui", {}).get("comfyui_url", "unknown"),
                     "runninghub_enabled": bool(self.core.config.get("comfyui", {}).get("runninghub_api_key")),
                 }

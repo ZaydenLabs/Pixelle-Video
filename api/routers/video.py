@@ -20,7 +20,8 @@ import os
 from fastapi import APIRouter, HTTPException, Request
 from loguru import logger
 
-from api.dependencies import PixelleVideoDep
+from pixelle_video.services.llm_providers.base import ProviderError
+from api.dependencies import provider_http_error, PixelleVideoDep
 from api.schemas.video import (
     VideoGenerateRequest,
     VideoGenerateResponse,
@@ -105,7 +106,6 @@ async def generate_video_sync(
     Returns path to generated video, duration, and file size.
     """
     try:
-        logger.info(f"Sync video generation: {request_body.text[:50]}...")
         
         # Auto-determine media_width and media_height from template meta tags (required)
         if not request_body.frame_template:
@@ -170,6 +170,8 @@ async def generate_video_sync(
             file_size=file_size
         )
         
+    except ProviderError as e:
+        raise provider_http_error(e) from None
     except Exception as e:
         logger.error(f"Sync video generation error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -199,7 +201,6 @@ async def generate_video_async(
     Returns task_id for tracking progress.
     """
     try:
-        logger.info(f"Async video generation: {request_body.text[:50]}...")
         
         # Create task
         task = task_manager.create_task(
@@ -284,6 +285,8 @@ async def generate_video_async(
             task_id=task.task_id
         )
         
+    except ProviderError as e:
+        raise provider_http_error(e) from None
     except Exception as e:
         logger.error(f"Async video generation error: {e}")
         raise HTTPException(status_code=500, detail=str(e))

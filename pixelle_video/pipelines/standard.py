@@ -24,6 +24,7 @@ from typing import Optional, Callable, Literal, List
 import asyncio
 import shutil
 
+from pixelle_video.services.llm_providers import current_config
 from loguru import logger
 
 from pixelle_video.pipelines.linear import LinearVideoPipeline, PipelineContext
@@ -141,15 +142,12 @@ class StandardPipeline(LinearVideoPipeline):
         
         if title:
             ctx.title = title
-            logger.info(f"   Title: '{title}' (user-specified)")
         else:
             self._report_progress(ctx.progress_callback, "generating_title", 0.01)
             if mode == "generate":
                 ctx.title = await generate_title(self.llm, text, strategy="auto")
-                logger.info(f"   Title: '{ctx.title}' (auto-generated)")
             else:  # fixed
                 ctx.title = await generate_title(self.llm, text, strategy="llm")
-                logger.info(f"   Title: '{ctx.title}' (LLM-generated)")
 
     async def plan_visuals(self, ctx: PipelineContext):
         """Step 4: Generate image prompts or visual descriptions."""
@@ -176,55 +174,40 @@ class StandardPipeline(LinearVideoPipeline):
             min_words = ctx.params.get("min_image_prompt_words", 30)
             max_words = ctx.params.get("max_image_prompt_words", 60)
             
-            # Override prompt_prefix if provided
-            original_prefix = None
-            if prompt_prefix is not None:
-                image_config = self.core.config.get("comfyui", {}).get("image", {})
-                original_prefix = image_config.get("prompt_prefix")
-                image_config["prompt_prefix"] = prompt_prefix
-                logger.info(f"Using custom prompt_prefix: '{prompt_prefix}'")
-            
-            try:
-                # Create progress callback wrapper for image prompt generation
-                def image_prompt_progress(completed: int, total: int, message: str):
-                    batch_progress = completed / total if total > 0 else 0
-                    overall_progress = 0.15 + (batch_progress * 0.15)
-                    self._report_progress(
-                        ctx.progress_callback,
-                        "generating_image_prompts",
-                        overall_progress,
-                        extra_info=message
-                    )
-                
-                # Generate base image prompts
-                base_image_prompts = await generate_image_prompts(
-                    self.llm,
-                    narrations=ctx.narrations,
-                    min_words=min_words,
-                    max_words=max_words,
-                    progress_callback=image_prompt_progress
+            # Create progress callback wrapper for image prompt generation
+            def image_prompt_progress(completed: int, total: int, message: str):
+                batch_progress = completed / total if total > 0 else 0
+                overall_progress = 0.15 + (batch_progress * 0.15)
+                self._report_progress(
+                    ctx.progress_callback,
+                    "generating_image_prompts",
+                    overall_progress,
+                    extra_info=message
                 )
-                
-                # Apply prompt prefix
-                image_config = self.core.config.get("comfyui", {}).get("image", {})
-                prompt_prefix_to_use = prompt_prefix if prompt_prefix is not None else image_config.get("prompt_prefix", "")
-                
-                ctx.image_prompts = []
-                for base_prompt in base_image_prompts:
-                    final_prompt = build_image_prompt(base_prompt, prompt_prefix_to_use)
-                    ctx.image_prompts.append(final_prompt)
-                
-            finally:
-                # Restore original prompt_prefix
-                if original_prefix is not None:
-                    image_config["prompt_prefix"] = original_prefix
-            
+
+            # Generate base image prompts
+            base_image_prompts = await generate_image_prompts(
+                self.llm,
+                narrations=ctx.narrations,
+                min_words=min_words,
+                max_words=max_words,
+                progress_callback=image_prompt_progress
+            )
+
+            # Apply prompt prefix
+            image_config = self.core.config.get("comfyui", {}).get("image", {})
+            prompt_prefix_to_use = prompt_prefix if prompt_prefix is not None else image_config.get("prompt_prefix", "")
+
+            ctx.image_prompts = []
+            for base_prompt in base_image_prompts:
+                final_prompt = build_image_prompt(base_prompt, prompt_prefix_to_use)
+                ctx.image_prompts.append(final_prompt)
+
             logger.info(f"✅ Generated {len(ctx.image_prompts)} image prompts")
         else:
             # Static template - skip image prompt generation entirely
             ctx.image_prompts = [None] * len(ctx.narrations)
             logger.info(f"⚡ Skipped image prompt generation (static template)")
-            logger.info(f"   💡 Savings: {len(ctx.narrations)} LLM calls + {len(ctx.narrations)} media generations")
 
     async def initialize_storyboard(self, ctx: PipelineContext):
         """Step 5: Create Storyboard object and frames."""
@@ -498,8 +481,8 @@ class StandardPipeline(LinearVideoPipeline):
                 },
                 
                 "config": {
-                    "llm_model": self.core.config.get("llm", {}).get("model", "unknown"),
-                    "llm_base_url": self.core.config.get("llm", {}).get("base_url", "unknown"),
+                    "llm_model": current_config().active_model,
+                    "llm_provider": current_config().provider,
                     "comfyui_url": self.core.config.get("comfyui", {}).get("comfyui_url", "unknown"),
                     "runninghub_enabled": bool(self.core.config.get("comfyui", {}).get("runninghub_api_key")),
                 }

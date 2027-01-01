@@ -184,22 +184,10 @@ async def edge_tts(
                 # Network/authentication errors - retry
                 last_error = e
                 error_code = getattr(e, 'status', 'unknown')
-                error_msg = str(e)
-                
-                # Log more detailed information for 401 errors
-                if error_code == 401 or '401' in error_msg:
-                    logger.warning(f"⚠️  Edge TTS 401 Authentication Error (attempt {attempt + 1}/{retry_count + 1})")
-                    logger.debug(f"Error details: {error_msg}")
-                    logger.debug(f"This is usually caused by rate limiting. Will retry with exponential backoff...")
-                else:
-                    logger.warning(f"⚠️  Edge TTS error (attempt {attempt + 1}/{retry_count + 1}): {error_code} - {e}")
-                
+                logger.warning("Edge TTS HTTP {} on attempt {}", error_code, attempt + 1)
                 if attempt >= retry_count:
-                    # Last attempt failed
-                    logger.error(f"❌ All {retry_count + 1} attempts failed. Last error: {error_code}")
                     raise
-                # Otherwise, continue to next retry
-            
+
             except NoAudioReceived as e:
                 # NoAudioReceived is often a temporary issue - retry with longer delay
                 last_error = e

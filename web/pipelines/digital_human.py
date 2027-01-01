@@ -23,6 +23,17 @@ from web.utils.streamlit_helpers import check_and_warn_selfhost_workflow
 from pixelle_video.config import config_manager
 from pixelle_video.utils.os_util import create_task_output_dir
 
+async def _promotion_copy(pixelle_video, goods_title):
+    return await pixelle_video.llm(
+        prompt=(
+            f"请为商品“{goods_title}”写一段适合数字人口播短视频的中文推广文案。"
+            "要求自然、有吸引力，控制在80字以内，只输出文案正文。"
+        ),
+        temperature=0.7,
+        max_tokens=300,
+    )
+
+
 class DigitalHumanPipelineUI(PipelineUI):
     """
     UI for the Digital_Human Video Generation Pipeline.
@@ -427,8 +438,6 @@ class DigitalHumanPipelineUI(PipelineUI):
             st.markdown(f"**{tr('section.video_generation')}**")
             
             # Check configuration
-            if not config_manager.validate():
-                st.warning(tr("settings.not_configured"))
             
             # Get input data
             character_assets = video_params.get("character_assets", [])
@@ -443,7 +452,6 @@ class DigitalHumanPipelineUI(PipelineUI):
             logger.info(f"  - tts_voice: {tts_voice}")
             logger.info(f"  - tts_speed: {tts_speed}")
             logger.info(f"  - video_params中的tts_voice: {video_params.get('tts_voice', 'NOT_FOUND')}")
-            logger.info(f"  - video_params: {video_params}")
             
             # Validation
             if not character_assets:
@@ -496,7 +504,7 @@ class DigitalHumanPipelineUI(PipelineUI):
             # Generate button
             if st.button(tr("btn.generate"), type="primary", use_container_width=True, key="digital_human_generate"):
                 # Validate
-                if not config_manager.validate():
+                if not goods_text.strip() and not config_manager.validate():
                     st.error(tr("settings.not_configured"))
                     st.stop()
                 
@@ -591,14 +599,7 @@ class DigitalHumanPipelineUI(PipelineUI):
                             elif goods_text and goods_text.strip():
                                 generated_text = goods_text
                             else:
-                                generated_text = await pixelle_video.llm(
-                                    prompt=(
-                                        f"请为商品“{goods_title}”写一段适合数字人口播短视频的中文推广文案。"
-                                        "要求自然、有吸引力，控制在80字以内，只输出文案正文。"
-                                    ),
-                                    temperature=0.7,
-                                    max_tokens=300,
-                                )
+                                generated_text = await _promotion_copy(pixelle_video, goods_title)
                             return await generate_api_digital_human(generated_text)
 
                         kit = await pixelle_video._get_or_create_comfykit()
@@ -805,14 +806,7 @@ class DigitalHumanPipelineUI(PipelineUI):
                                         height=1920,
                                     )
                                     generated_image_url = media_result.url
-                                    generated_text = await pixelle_video.llm(
-                                        prompt=(
-                                            f"请为商品“{goods_title}”写一段适合数字人口播短视频的中文推广文案。"
-                                            "要求自然、有吸引力，控制在80字以内，只输出文案正文。"
-                                        ),
-                                        temperature=0.7,
-                                        max_tokens=300,
-                                    )
+                                    generated_text = await _promotion_copy(pixelle_video, goods_title)
                                 else:
                                     workflow_path = first_workflow_path
                                     workflow_params = {"firstimage": character_assets[0], "secondimage": goods_assets[0], "goodstype": goods_title}

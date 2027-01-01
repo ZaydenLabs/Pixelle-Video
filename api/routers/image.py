@@ -41,7 +41,6 @@ async def image_generate(
     Returns path to generated image.
     """
     try:
-        logger.info(f"Image generation request: {request.prompt[:50]}...")
         
         # Call media service (backward compatible with image API)
         media_result = await pixelle_video.media(

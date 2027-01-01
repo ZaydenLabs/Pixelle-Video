@@ -115,6 +115,13 @@ class MediaService(ComfyBaseService):
         """
         return super().list_workflows()
     
+    async def codex_image(self, job, scene: int, *, regenerate=False) -> MediaResult:
+        """Local Python capability only. Never dispatch a CLI from a workflow string."""
+        from .image_job import ImageJob
+        if not isinstance(job, ImageJob):
+            raise TypeError("Expected a local image job")
+        return await job.generate(scene, regenerate=regenerate)
+
     async def __call__(
         self,
         prompt: str,
@@ -205,6 +212,8 @@ class MediaService(ComfyBaseService):
             )
         """
         selected_workflow = workflow or self.config.get("default_workflow")
+        if selected_workflow == "codex/image":
+            raise ValueError("Codex images require an explicit local WebUI job")
         if selected_workflow and selected_workflow.startswith("api/"):
             if not self.core or not getattr(self.core, "api_media", None):
                 raise RuntimeError("API media service is not initialized")

@@ -29,6 +29,10 @@ from pixelle_video.config import config_manager
 
 def render_output_preview(pixelle_video, video_params):
     """Render output preview section (right column)"""
+    if video_params.get("media_workflow") == "codex/image":
+        from web.components.codex_images import render_jobs
+        render_jobs(pixelle_video, video_params)
+        return
     # Check if batch mode
     is_batch = video_params.get("batch_mode", False)
     
@@ -67,13 +71,14 @@ def render_single_output(pixelle_video, video_params):
         st.markdown(f"**{tr('section.video_generation')}**")
         
         # Check if system is configured
-        if not config_manager.validate():
+        needs_llm = mode == "generate" or not title or not Path(frame_template or "").name.startswith("static_")
+        if needs_llm and not config_manager.validate():
             st.warning(tr("settings.not_configured"))
         
         # Generate Button
         if st.button(tr("btn.generate"), type="primary", use_container_width=True):
             # Validate system configuration
-            if not config_manager.validate():
+            if needs_llm and not config_manager.validate():
                 st.error(tr("settings.not_configured"))
                 st.stop()
             

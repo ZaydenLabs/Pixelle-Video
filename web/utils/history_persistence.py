@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from pixelle_video.services.llm_providers import current_config
 from loguru import logger
 
 
@@ -74,8 +75,8 @@ async def save_web_generation_history(
             "n_frames": n_frames,
         },
         "config": {
-            "llm_model": pixelle_video.config.get("llm", {}).get("model", "unknown"),
-            "llm_base_url": pixelle_video.config.get("llm", {}).get("base_url", "unknown"),
+            "llm_model": current_config().active_model,
+            "llm_provider": current_config().provider,
             "source": "web",
         },
     }

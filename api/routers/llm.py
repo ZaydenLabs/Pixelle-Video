@@ -17,7 +17,8 @@ LLM (Large Language Model) endpoints
 from fastapi import APIRouter, HTTPException
 from loguru import logger
 
-from api.dependencies import PixelleVideoDep
+from pixelle_video.services.llm_providers.base import ProviderError
+from api.dependencies import provider_http_error, PixelleVideoDep
 from api.schemas.llm import LLMChatRequest, LLMChatResponse
 
 router = APIRouter(prefix="/llm", tags=["Basic Services"])
@@ -39,8 +40,13 @@ async def llm_chat(
     
     Returns generated text response.
     """
+    from pixelle_video.services.llm_providers import current_config
+
+    provider = current_config().provider
+    if provider in {"codex", "copilot", "antigravity"} and request.model_fields_set & {"temperature", "max_tokens"}:
+        name = {"codex": "Codex", "copilot": "GitHub Copilot CLI", "antigravity": "Antigravity CLI"}[provider]
+        raise HTTPException(status_code=422, detail=f"{name} cannot control sampling or max_tokens")
     try:
-        logger.info(f"LLM chat request: {request.prompt[:50]}...")
         
         # Call LLM service
         response = await pixelle_video.llm(
@@ -54,6 +60,8 @@ async def llm_chat(
             tokens_used=None  # Can add token counting if needed
         )
         
+    except ProviderError as e:
+        raise provider_http_error(e) from None
     except Exception as e:
         logger.error(f"LLM chat error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
