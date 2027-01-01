@@ -1,7 +1,6 @@
 """One local Antigravity print turn, with a permission check before stdin."""
 import io
 import json
-import os
 import re
 import tempfile
 from pathlib import Path
@@ -10,6 +9,8 @@ from .base import (AuthenticationError, InvalidResponse, LLMRequest, ProbeResult
                    ProviderError, ProviderResult, ProviderTimeout, QuotaExceeded,
                    Unavailable, UnsupportedCapability)
 from .cli_runner import run_cli
+from .cli_install import discover
+from .compatibility import check_cli
 
 _DENY = ["command(*)", "unsandboxed(*)", "read_file(*)", "write_file(*)",
          "read_url(*)", "execute_url(*)", "mcp(*)"]
@@ -19,20 +20,15 @@ _TOKENS = {"input_tokens", "output_tokens", "cache_read_tokens", "thinking_token
 
 
 def executable():
-    local = os.environ.get("LOCALAPPDATA")
-    if os.name != "nt" or not local:
-        raise Unavailable("Antigravity CLI requires a local Windows profile")
-    path = Path(local) / "agy/bin/agy.exe"
-    if (not path.is_absolute() or path.drive.startswith("\\\\")
-            or not path.is_file() or path.resolve() != path):
-        raise Unavailable("Antigravity CLI not found in the supported installation")
-    return str(path)
+    return discover("antigravity")
 
 
 async def _check(exe, cwd):
-    code, out, _ = await run_cli([exe, "--version"], b"", cwd, 10)
-    if code or out.strip() != b"1.6.6":
-        raise UnsupportedCapability("Antigravity CLI 1.6.6 required for verified permissions")
+    await check_cli("antigravity", exe, cwd)
+    await _login(exe, cwd)
+
+
+async def _login(exe, cwd):
     code, _, _ = await run_cli([exe, "login", "--status"], b"", cwd, 15)
     if code == 1:
         raise AuthenticationError("Sign in with agy login")
@@ -43,7 +39,7 @@ async def _check(exe, cwd):
 async def check_login():
     """No inference. Discard CLI account details."""
     with tempfile.TemporaryDirectory(prefix="pixelle-agy-") as tmp:
-        await _check(executable(), tmp)
+        await _login(executable(), tmp)
 
 
 def _error(result):

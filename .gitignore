@@ -60,6 +60,7 @@ test_*.py
 !tests/test_antigravity_provider.py
 !tests/test_codex_image.py
 !tests/test_copilot_provider.py
+!tests/test_cli_compatibility.py
 
 !bgm/default.mp3
 

@@ -54,33 +54,23 @@ def render_advanced_settings():
                     if st.get_option("server.address") not in ("127.0.0.1", "::1"):
                         st.error(tr("settings.llm.loopback"))
                         st.stop()
-                if provider == "codex":
-                    from pixelle_video.services.llm_providers.codex import CodexProvider, executable
-                    from pixelle_video.services.llm_providers.base import ProviderError
+                    from web.components.cli_status import show_cli_status
                     from web.utils.async_helpers import run_async
 
+                    compatible = show_cli_status(provider)
+                if provider == "codex":
+                    from pixelle_video.services.llm_providers.codex import CodexProvider
+
                     st.caption(tr("settings.llm.codex_hint"))
-                    try:
-                        executable()
-                        st.success(tr("settings.llm.detected"))
-                    except ProviderError as exc:
-                        st.warning(str(exc))
                     agent_model = st.text_input(tr("settings.llm.agent_model"), value=cfg.agent_model)
                     timeout = st.number_input(tr("settings.llm.timeout"), 10, 900, cfg.timeout_s)
                     if st.button(tr("settings.llm.probe"), key="codex_probe"):
                         result = run_async(CodexProvider(cfg).probe())
                         (st.success if result.available else st.error)(result.detail)
                 elif provider == "copilot":
-                    from pixelle_video.services.llm_providers.copilot import CopilotProvider, executable
-                    from pixelle_video.services.llm_providers.base import ProviderError
-                    from web.utils.async_helpers import run_async
+                    from pixelle_video.services.llm_providers.copilot import CopilotProvider
 
                     st.caption(tr("settings.llm.copilot_hint"))
-                    try:
-                        executable()
-                        st.success(tr("settings.llm.copilot_detected"))
-                    except ProviderError as exc:
-                        st.warning(str(exc))
                     copilot_model = st.text_input(
                         tr("settings.llm.copilot_model"), value=cfg.copilot_model, key="copilot_model_input"
                     )
@@ -98,14 +88,14 @@ def render_advanced_settings():
                 elif provider == "antigravity":
                     from pixelle_video.services.llm_providers.antigravity import AntigravityProvider, check_login
                     from pixelle_video.services.llm_providers.base import ProviderError
-                    from web.utils.async_helpers import run_async
 
                     st.caption(tr("settings.llm.antigravity_hint"))
-                    try:
-                        run_async(check_login())
-                        st.success(tr("settings.llm.antigravity_ready"))
-                    except ProviderError as exc:
-                        st.warning(str(exc))
+                    if compatible:
+                        try:
+                            run_async(check_login())
+                            st.success(tr("settings.llm.antigravity_ready"))
+                        except ProviderError as exc:
+                            st.warning(str(exc))
                     agy_model = st.text_input(
                         tr("settings.llm.antigravity_model"), value=cfg.antigravity_model,
                         key="antigravity_model_input"

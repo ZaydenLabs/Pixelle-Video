@@ -1,6 +1,5 @@
 """GitHub Copilot CLI text provider."""
 import json
-import os
 import re
 import tempfile
 from pathlib import Path
@@ -18,26 +17,15 @@ from .base import (
     UnsupportedCapability,
 )
 from .cli_runner import run_cli
+from .cli_install import discover
+from .compatibility import check_cli
 
 _MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}\Z")
 _MAX_USAGE_BYTES = 1_048_576
 
 
-def executable() -> str:
-    if os.name != "nt":
-        raise Unavailable("Copilot CLI isolation is currently supported on Windows only")
-    local = os.environ.get("LOCALAPPDATA")
-    if not local:
-        raise Unavailable("Copilot CLI requires a local Windows user profile")
-    directory = (Path(local) / "GitHubCopilotCLI").resolve()
-    path = directory / "copilot.exe"
-    try:
-        resolved = path.resolve(strict=True)
-    except OSError:
-        raise Unavailable("GitHub Copilot CLI was not found in its supported installation") from None
-    if resolved.parent != directory or resolved.name.lower() != "copilot.exe" or resolved.drive.startswith("\\\\"):
-        raise Unavailable("GitHub Copilot CLI installation path is not trusted")
-    return str(resolved)
+def executable():
+    return discover("copilot")
 
 
 def _usage(path: Path) -> dict[str, int]:
@@ -122,6 +110,7 @@ class CopilotProvider:
             root = Path(temp).resolve()
             if any((parent / ".git").exists() or (parent / "AGENTS.md").exists() for parent in root.parents):
                 raise Unavailable("Copilot working directory inherits project context")
+            await check_cli("copilot", exe, temp)
             usage_path = root / "usage.json"
             log_path = root / "logs"
             log_path.mkdir()

@@ -17,11 +17,7 @@ from web.utils.async_helpers import run_async
 def controls(template):
     saved = config_manager.config.codex_image
     st.info(ci.SIZES[dimensions(template)])
-    try:
-        ci.executable()
-        st.caption(tr("ci.available"))
-    except ci.Unavailable as exc:
-        st.warning(str(exc))
+    from web.components.cli_status import show_cli_status
     options = CodexImageConfig(
         transport=st.selectbox("Codex CLI", ["app-server", "exec"],
                                index=int(saved.transport == "exec"),
@@ -32,6 +28,7 @@ def controls(template):
         style=st.text_area(tr("ci.style"), saved.style, max_chars=500),
         preferred=st.checkbox(tr("ci.preferred"), saved.preferred),
     )
+    show_cli_status("codex", options.transport)
     if st.button(tr("ci.save")):
         config_manager.update({"codex_image": options.model_dump()})
         config_manager.save()

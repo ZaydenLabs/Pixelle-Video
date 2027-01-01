@@ -88,8 +88,6 @@ class ImageTests(unittest.IsolatedAsyncioTestCase):
     async def test_mock_process(self):
         prompt = ci.image_prompt("đường cao tốc & | $()", "ảnh", PORTRAIT)
         async def mock(argv, data, cwd, timeout, **opts):
-            if "features" in argv:
-                return 0, b"\n".join(k.encode()+b" stable false" for k in ci.TOOLS_OFF) + b"\nimage_generation stable true", b""
             self.assertNotIn(prompt, argv)
             self.assertIn("--stdio", argv)
             self.assertIn("shell_tool", argv)
@@ -152,8 +150,6 @@ class ImageTests(unittest.IsolatedAsyncioTestCase):
         directory.mkdir(parents=True)
         photo = directory / "result.png"
         async def mock(argv, data, cwd, timeout, **kwargs):
-            if "features" in argv:
-                return 0, b"\n".join(k.encode()+b" stable false" for k in ci.TOOLS_OFF) + b"\nimage_generation stable true", b""
             self.assertEqual(argv[1],"exec")
             self.assertNotIn("tools.image_generation",str(argv))
             self.assertIn("workspace-write",argv)
@@ -177,7 +173,7 @@ class ImageTests(unittest.IsolatedAsyncioTestCase):
                                                30, diagnostics=trace, transport="exec")
             self.assertEqual(usage, {"output_tokens":13})
             self.assertEqual(data,self.data)
-            self.assertEqual(cli.await_count,2)
+            self.assertEqual(cli.await_count,1)
             self.assertNotIn("SECRET",str(trace))
             self.assertNotIn(str(photo),str(trace))
             with self.assertRaises(ci.InvalidImage):

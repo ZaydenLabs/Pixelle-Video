@@ -1,6 +1,5 @@
 """Version-tested local Codex exec adapter. Text in, one final message out."""
 import json
-import os
 import re
 import tempfile
 from pathlib import Path
@@ -8,8 +7,9 @@ from pathlib import Path
 from .base import (AuthenticationError, InvalidResponse, LLMRequest, ProbeResult,
                    ProviderError, ProviderResult, QuotaExceeded, Unavailable, UnsupportedCapability)
 from .cli_runner import run_cli
+from .cli_install import discover
+from .compatibility import check_cli
 
-VERSION = "codex-cli 0.180.0"
 DISABLED = ("shell_tool", "view_image", "apps", "browser_use", "computer_use",
             "hooks", "plugins", "image_generation", "multi_agent_v2", "code_mode",
             "skill_mcp_dependency_install", "memories", "external_agent_memory_import")
@@ -18,15 +18,7 @@ FLAGS += ["--enable", "skip_host_skill_discovery"]
 
 
 def executable():
-    local = os.environ.get("LOCALAPPDATA")
-    if os.name != "nt" or not local:
-        raise Unavailable("Codex requires Windows and a local user profile")
-    path = Path(local) / "Programs/OpenAI/Codex/bin/codex.exe"
-    release = Path.home() / ".codex/packages/standalone/releases/0.180.0-x86_64-pc-windows-msvc/bin/codex.exe"
-    path = path.resolve()
-    if path not in {release, Path(local) / "Programs/OpenAI/Codex/bin/codex.exe"} or not path.is_file() or path.drive.startswith("\\\\"):
-        raise Unavailable("Codex CLI not found in the supported OpenAI installation")
-    return str(path)
+    return discover("codex")
 
 
 def _fail(diagnostics):
@@ -105,24 +97,18 @@ class CodexProvider:
     def __init__(self, config):
         self.config = config
 
-    async def _check(self, exe, cwd):
-        code, out, _ = await run_cli([exe, "--version"], b"", cwd, 10)
-        if code or out.decode("utf-8", "replace").strip() != VERSION:
-            raise Unavailable("Unsupported Codex version. Expected " + VERSION)
-        code, out, _ = await run_cli([exe, *FLAGS, "features", "list"], b"", cwd, 10)
-        features = {p[0]: p[-1] for row in out.splitlines() if len(p := row.split()) >= 3}
-        if (code or any(features.get(k.encode()) != b"false" for k in DISABLED)
-                or features.get(b"skip_host_skill_discovery") != b"true"):
-            raise Unavailable("Cannot verify Codex tool restrictions")
+    async def _check(self, exe, cwd, transport=None):
+        status = await check_cli("codex", exe, cwd, transport)
         code, out, err = await run_cli([exe, "login", "status"], b"", cwd, 10)
         if code or b"Logged in using ChatGPT" not in (out + err):
             raise AuthenticationError("Use codex login with a ChatGPT account")
+        return status
 
     async def probe(self):
         try:
             with tempfile.TemporaryDirectory(prefix="pixelle-probe-") as cwd:
-                await self._check(executable(), cwd)
-            return ProbeResult(True, VERSION + " / ChatGPT")
+                status = await self._check(executable(), cwd)
+            return ProbeResult(True, f"Codex {status.version} / ChatGPT")
         except ProviderError as exc:
             return ProbeResult(False, str(exc))
 

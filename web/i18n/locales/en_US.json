@@ -205,6 +205,8 @@
     "settings.title": "⚙️ System Configuration (Required)",
     "settings.not_configured": "⚠️ Please complete system configuration before generating videos",
     "settings.llm.provider": "LLM provider",
+    "settings.llm.cli_tested": "CLI {version} · Tested version. Local checks passed.",
+    "settings.llm.cli_unverified": "CLI {version} · Local checks passed. This version has not been tested end to end.",
     "settings.llm.codex_hint": "Uses ChatGPT login on this PC. Sampling and token limits are API-only. Tests check version, permissions and login without inference.",
     "settings.llm.detected": "Codex executable detected",
     "settings.llm.agent_model": "Codex model (optional)",
