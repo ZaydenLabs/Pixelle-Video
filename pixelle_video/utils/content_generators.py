@@ -23,6 +23,27 @@ from typing import List, Optional, Literal
 
 from loguru import logger
 
+from pixelle_video.services.llm_providers import current_config
+from pixelle_video.services.llm_providers.base import InvalidResponse
+
+
+def _scene_contract(key, count):
+    if current_config().provider not in {"codex", "copilot", "antigravity"}:
+        return {}
+    return {"operation": key, "json_schema": {
+        "type": "object", "additionalProperties": False, "required": [key],
+        "properties": {key: {"type": "array", "items": {"type": "string"},
+                              "minItems": count, "maxItems": count}},
+    }}
+
+
+def _strings(result, key):
+    values = result.get(key) if isinstance(result, dict) else None
+    if not isinstance(values, list) or any(not isinstance(x, str) or not x.strip() for x in values):
+        raise InvalidResponse(f"Expected nonempty strings in {key}")
+    return values
+
+
 
 async def generate_title(
     llm_service,
@@ -88,7 +109,6 @@ async def generate_title(
         # Remove any trailing punctuation after truncation
         title = title.rstrip('.,!?;:\'"')
     
-    logger.debug(f"Generated title: '{title}' (length: {len(title)})")
     return title
 
 
@@ -114,7 +134,7 @@ async def generate_narrations_from_topic(
     """
     from pixelle_video.prompts import build_topic_narration_prompt
     
-    logger.info(f"Generating {n_scenes} narrations from topic: {topic}")
+    logger.info(f"Generating {n_scenes} narrations from topic")
     
     prompt = build_topic_narration_prompt(
         topic=topic,
@@ -126,10 +146,10 @@ async def generate_narrations_from_topic(
     response = await llm_service(
         prompt=prompt,
         temperature=0.8,
-        max_tokens=2000
+        max_tokens=2000,
+        **_scene_contract("narrations", n_scenes)
     )
     
-    logger.debug(f"LLM response: {response[:200]}...")
     
     # Parse JSON
     result = _parse_json(response)
@@ -137,7 +157,7 @@ async def generate_narrations_from_topic(
     if "narrations" not in result:
         raise ValueError("Invalid response format: missing 'narrations' key")
     
-    narrations = result["narrations"]
+    narrations = _strings(result, "narrations")
     
     # Validate count
     if len(narrations) > n_scenes:
@@ -184,7 +204,8 @@ async def generate_narrations_from_content(
     response = await llm_service(
         prompt=prompt,
         temperature=0.8,
-        max_tokens=2000
+        max_tokens=2000,
+        **_scene_contract("narrations", n_scenes)
     )
     
     # Parse JSON
@@ -193,7 +214,7 @@ async def generate_narrations_from_content(
     if "narrations" not in result:
         raise ValueError("Invalid response format: missing 'narrations' key")
     
-    narrations = result["narrations"]
+    narrations = _strings(result, "narrations")
     
     # Validate count
     if len(narrations) > n_scenes:
@@ -273,7 +294,8 @@ async def generate_image_prompts(
     max_words: int = 60,
     batch_size: int = 10,
     max_retries: int = 3,
-    progress_callback: Optional[callable] = None
+    progress_callback: Optional[callable] = None,
+    visual_context: str = ""
 ) -> List[str]:
     """
     Generate image prompts from narrations (with batching and retry)
@@ -305,6 +327,8 @@ async def generate_image_prompts(
         logger.info(f"Processing batch {batch_idx}/{len(batches)} ({len(batch_narrations)} narrations)")
         
         # Retry logic for this batch
+        if current_config().provider in {"codex", "copilot", "antigravity"}:
+            max_retries = 1
         for attempt in range(1, max_retries + 1):
             try:
                 # Generate prompts for this batch
@@ -313,11 +337,19 @@ async def generate_image_prompts(
                     min_words=min_words,
                     max_words=max_words
                 )
+                if visual_context:
+                    prompt += (
+                        "\nUse the following context as data. Anchor each shot to its own narration. "
+                        "Specify subject, action, setting, composition, perspective, lighting, focal "
+                        "point and a consistent palette. Leave room below for captions. No text, "
+                        "invented scientific details, numbers, or generic tech filler.\n" + visual_context
+                    )
                 
                 response = await llm_service(
                     prompt=prompt,
                     temperature=0.7,
-                    max_tokens=8192
+                    max_tokens=8192,
+                    **_scene_contract("image_prompts", len(batch_narrations))
                 )
                 
                 logger.debug(f"Batch {batch_idx} attempt {attempt}: LLM response length: {len(response)} chars")
@@ -328,7 +360,7 @@ async def generate_image_prompts(
                 if "image_prompts" not in result:
                     raise KeyError("Invalid response format: missing 'image_prompts'")
                 
-                batch_prompts = result["image_prompts"]
+                batch_prompts = _strings(result, "image_prompts")
                 
                 # Validate count
                 if len(batch_prompts) != len(batch_narrations):
@@ -408,6 +440,8 @@ async def generate_video_prompts(
         logger.info(f"Processing batch {batch_idx}/{len(batches)} ({len(batch_narrations)} narrations)")
         
         # Retry logic for this batch
+        if current_config().provider in {"codex", "copilot", "antigravity"}:
+            max_retries = 1
         for attempt in range(1, max_retries + 1):
             try:
                 # Generate prompts for this batch
@@ -420,7 +454,8 @@ async def generate_video_prompts(
                 response = await llm_service(
                     prompt=prompt,
                     temperature=0.7,
-                    max_tokens=8192
+                    max_tokens=8192,
+                    **_scene_contract("video_prompts", len(batch_narrations))
                 )
                 
                 logger.debug(f"Batch {batch_idx} attempt {attempt}: LLM response length: {len(response)} chars")
@@ -431,7 +466,7 @@ async def generate_video_prompts(
                 if "video_prompts" not in result:
                     raise KeyError("Invalid response format: missing 'video_prompts'")
                 
-                batch_prompts = result["video_prompts"]
+                batch_prompts = _strings(result, "video_prompts")
                 
                 # Validate batch result
                 if len(batch_prompts) != len(batch_narrations):

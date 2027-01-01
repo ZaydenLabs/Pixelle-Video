@@ -37,6 +37,7 @@ from pathlib import Path
 import math
 from datetime import datetime
 
+from pixelle_video.services.llm_providers import current_config
 from loguru import logger
 from pydantic import BaseModel, Field
 
@@ -56,10 +57,10 @@ ProgressCallback = Optional[Callable[[ProgressEvent], None]]
 
 class SceneScript(BaseModel):
     """Single scene in the video script"""
-    scene_number: int = Field(description="Scene number starting from 1")
+    scene_number: int = Field(gt=0, description="Scene number starting from 1")
     asset_path: str = Field(description="Path to the asset file for this scene")
     narrations: List[str] = Field(description="List of narration sentences for this scene (1-5 sentences)")
-    duration: int = Field(description="Estimated duration in seconds for this scene")
+    duration: int = Field(gt=0, description="Estimated duration in seconds for this scene")
 
 
 class VideoScript(BaseModel):
@@ -82,6 +83,7 @@ class AssetBasedPipeline(LinearVideoPipeline):
             core: PixelleVideoCore instance
         """
         super().__init__(core)
+        self._progress_callback = None
         self.asset_index: Dict[str, Any] = {}  # In-memory asset metadata
     
     async def __call__(
@@ -244,7 +246,6 @@ class AssetBasedPipeline(LinearVideoPipeline):
                     "description": description
                 }
                 
-                logger.info(f"✅ Image analyzed: {description[:50]}...")
             
             elif asset_type == "video":
                 analysis_source = context.request.get("source", "runninghub")
@@ -269,7 +270,6 @@ class AssetBasedPipeline(LinearVideoPipeline):
                         "description": description
                     }
                     
-                    logger.info(f"✅ Video analyzed: {description[:50]}...")
                 except Exception as e:
                     logger.warning(f"Video analysis failed for {asset_path_obj.name}: {e}, using fallback")
                     self.asset_index[asset_path] = {
@@ -312,7 +312,6 @@ class AssetBasedPipeline(LinearVideoPipeline):
         
         if title:
             context.title = title
-            logger.info(f"📝 Video title: {title} (user-specified)")
         else:
             context.title = ""
             logger.info(f"📝 No video title specified (will be hidden in template)")
@@ -348,7 +347,9 @@ class AssetBasedPipeline(LinearVideoPipeline):
         
         # Prepare asset descriptions with full paths for LLM to reference
         asset_info = []
-        for asset_path, metadata in self.asset_index.items():
+        asset_ids = {f"asset_{i}": path for i, path in enumerate(self.asset_index, 1)}
+        for asset_path, path in asset_ids.items():
+            metadata = self.asset_index[path]
             asset_info.append(f"- Path: {asset_path}\n  Description: {metadata['description']}")
         
         assets_text = "\n".join(asset_info)
@@ -372,25 +373,16 @@ class AssetBasedPipeline(LinearVideoPipeline):
         # Convert to dict format for compatibility with downstream code
         context.script = [scene.model_dump() for scene in script.scenes]
         
-        # Validate asset paths exist
-        for scene in context.script:
-            asset_path = scene.get("asset_path")
-            if asset_path not in self.asset_index:
-                # Find closest match (in case LLM slightly modified the path)
-                matched = False
-                for known_path in self.asset_index.keys():
-                    if Path(known_path).name == Path(asset_path).name:
-                        scene["asset_path"] = known_path
-                        matched = True
-                        logger.warning(f"Corrected asset path: {asset_path} -> {known_path}")
-                        break
-                
-                if not matched:
-                    # Fallback to first available asset
-                    fallback_path = list(self.asset_index.keys())[0]
-                    logger.warning(f"Unknown asset path '{asset_path}', using fallback: {fallback_path}")
-                    scene["asset_path"] = fallback_path
-        
+        if not context.script:
+            raise ValueError("Empty script")
+        for number, scene in enumerate(context.script, 1):
+            if scene["scene_number"] != number or scene["asset_path"] not in asset_ids:
+                raise ValueError("Invalid scene number or asset ID")
+            lines = scene["narrations"]
+            if not 1 <= len(lines) <= 5 or any(not line.strip() for line in lines):
+                raise ValueError("Invalid scene narration")
+            scene["asset_path"] = asset_ids[scene["asset_path"]]
+
         logger.success(f"✅ Generated script with {len(context.script)} scenes")
         
         # Emit progress after script generation
@@ -399,15 +391,6 @@ class AssetBasedPipeline(LinearVideoPipeline):
             progress=0.25,
             extra_info="complete"
         ))
-        
-        # Log script preview
-        for scene in context.script:
-            narrations = scene.get("narrations", [])
-            if isinstance(narrations, str):
-                narrations = [narrations]
-            narration_preview = " | ".join([n[:30] + "..." if len(n) > 30 else n for n in narrations[:2]])
-            asset_name = Path(scene.get("asset_path", "unknown")).name
-            logger.info(f"Scene {scene['scene_number']} [{asset_name}]: {narration_preview}")
         
         return context
     
@@ -610,7 +593,6 @@ class AssetBasedPipeline(LinearVideoPipeline):
                 )
                 
                 narration_audios.append(str(audio_path))
-                logger.debug(f"  Narration {j}/{len(narrations)}: {narration_text[:30]}...")
             
             # Concatenate all narration audios for this scene
             if len(narration_audios) > 1:
@@ -915,8 +897,8 @@ class AssetBasedPipeline(LinearVideoPipeline):
                 },
                 
                 "config": {
-                    "llm_model": self.core.config.get("llm", {}).get("model", "unknown"),
-                    "llm_base_url": self.core.config.get("llm", {}).get("base_url", "unknown"),
+                    "llm_model": current_config().active_model,
+                    "llm_provider": current_config().provider,
                     "source": ctx.request.get("source", "runninghub"),
                 }
             }

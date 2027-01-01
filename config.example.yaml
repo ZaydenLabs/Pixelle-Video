@@ -7,6 +7,13 @@ project_name: Pixelle-Video
 # ==================== LLM Configuration ====================
 # Supports any OpenAI SDK compatible API
 llm:
+  provider: api  # api (including Ollama), codex, copilot, or antigravity (Windows CLI login)
+  agent_model: ""
+  timeout_s: 120
+  copilot_model: ""
+  copilot_timeout_s: 300
+  antigravity_model: ""
+  antigravity_timeout_s: 300
   api_key: ""
   base_url: ""
   model: ""

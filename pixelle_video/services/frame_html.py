@@ -288,6 +288,8 @@ class HTMLFrameGenerator:
         """
         PARAM_PATTERN = r'\{\{([a-zA-Z_][a-zA-Z0-9_]*)(?::([a-z]+))?(?:=([^}]+))?\}\}'
         
+        from html import escape
+
         def replacer(match):
             param_name = match.group(1)
             param_type = match.group(2) or 'text'
@@ -297,7 +299,7 @@ class HTMLFrameGenerator:
                 value = values[param_name]
                 if isinstance(value, bool):
                     return 'true' if value else 'false'
-                return str(value) if value is not None else ''
+                return escape(str(value), quote=True) if value is not None else ''
             
             elif default_value_str:
                 return default_value_str
@@ -421,7 +423,9 @@ class HTMLFrameGenerator:
         }
         
         if ext:
-            context.update(ext)
+            context.update({k: v for k, v in ext.items() if k not in context})
+        if ext and ext.get("background") == "static_sky.svg":
+            context["background"] = Path(self.template_path).resolve().with_name("static_sky.svg").as_uri()
         
         html = self._replace_parameters(self.template, context)
 
@@ -459,6 +463,19 @@ class HTMLFrameGenerator:
                     f.write(html)
                 
                 await page.goto(Path(tmp_html_path).as_uri(), wait_until='networkidle')
+                if Path(self.template_path).name == "image_zayden.html" and image:
+                    if not await page.evaluate("""() => {
+                        const photo = document.getElementById('photo');
+                        const caption = document.querySelector('main').getBoundingClientRect();
+                        const header = document.querySelector('header').getBoundingClientRect();
+                        return photo.complete && photo.naturalWidth > 0 &&
+                            header.bottom < caption.top && caption.top >= innerHeight * .49 &&
+                            !['main','header'].some(tag => {
+                                const el = document.querySelector(tag);
+                                return el.scrollWidth > el.clientWidth + 1;
+                            });
+                    }"""):
+                        raise ValueError("Image failed to load or caption exceeds the safe area")
                 await page.screenshot(path=output_path, type='png', omit_background=True)
             finally:
                 if page:

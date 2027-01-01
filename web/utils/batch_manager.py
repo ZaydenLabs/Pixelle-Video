@@ -80,7 +80,6 @@ class SimpleBatchManager:
                 )
             
             try:
-                logger.info(f"Task {idx}/{self.total_count} started: {topic}")
                 
                 # Extract title_prefix from shared_config (not a valid parameter for generate_video)
                 title_prefix = shared_config.get("title_prefix")

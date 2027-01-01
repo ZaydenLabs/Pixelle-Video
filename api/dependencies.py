@@ -17,7 +17,8 @@ Provides dependency injection for PixelleVideoCore and other services.
 """
 
 from typing import Annotated
-from fastapi import Depends
+from fastapi import Depends, Request, HTTPException
+from pixelle_video.services.llm_providers import provider_scope
 from loguru import logger
 
 from pixelle_video.service import PixelleVideoCore
@@ -56,6 +57,28 @@ async def shutdown_pixelle_video():
     await HTMLFrameGenerator.close_browser()
 
 
+def provider_http_error(error):
+    from pixelle_video.services.llm_providers.base import (
+        AuthenticationError, InvalidResponse, ProviderTimeout, QuotaExceeded,
+        Unavailable, UnsupportedCapability,
+    )
+
+    statuses = {AuthenticationError: 503, Unavailable: 503, ProviderTimeout: 504,
+                QuotaExceeded: 429, UnsupportedCapability: 422, InvalidResponse: 502}
+    return HTTPException(status_code=statuses.get(type(error), 502), detail=str(error))
+
+
+async def request_core(request: Request):
+    with provider_scope() as cfg:
+        if cfg.provider in {"codex", "copilot", "antigravity"}:
+            if (not request.client or request.client.host not in {"127.0.0.1", "::1"}
+                    or request.url.hostname not in {"127.0.0.1", "localhost", "::1"}
+                    or any(h in request.headers for h in ("origin", "forwarded", "x-forwarded-for"))):
+                name = {"codex": "Codex", "copilot": "GitHub Copilot CLI", "antigravity": "Antigravity CLI"}[cfg.provider]
+                raise HTTPException(403, f"{name} requires a local client")
+        yield await get_pixelle_video()
+
+
 # Type alias for dependency injection
-PixelleVideoDep = Annotated[PixelleVideoCore, Depends(get_pixelle_video)]
+PixelleVideoDep = Annotated[PixelleVideoCore, Depends(request_core)]
 

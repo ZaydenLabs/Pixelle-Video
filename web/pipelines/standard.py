@@ -28,6 +28,27 @@ from web.components.style_config import render_style_config
 from web.components.output_preview import render_output_preview
 
 
+def _keep_number_inputs_scrollable():
+    # Streamlit 1.53 cancels wheel events on number inputs even on hover.
+    # Keep its protection against value changes, but forward the lost scroll.
+    st.components.v1.html("""
+        <script>
+        const panel = window.frameElement.closest('[role="tabpanel"]');
+        const main = panel?.closest('[data-testid="stMain"]');
+        function scrollPage(event) {
+            if (!event.defaultPrevented || event.ctrlKey || event.shiftKey ||
+                !event.target.matches('input[type="number"]')) return;
+            const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? main.clientHeight : 1;
+            main.scrollBy(0, event.deltaY * unit);
+        }
+        if (main) {
+            panel.addEventListener('wheel', scrollPage, {passive: true});
+            window.addEventListener('pagehide', () => panel.removeEventListener('wheel', scrollPage));
+        }
+        </script>
+    """, height=0, width=0)
+
+
 class StandardPipelineUI(PipelineUI):
     """
     UI for the Standard Video Generation Pipeline.
@@ -60,6 +81,7 @@ class StandardPipelineUI(PipelineUI):
             
             # Version info & GitHub link
             render_version_info()
+            _keep_number_inputs_scrollable()
         
         # ====================================================================
         # Middle Column: Style Configuration

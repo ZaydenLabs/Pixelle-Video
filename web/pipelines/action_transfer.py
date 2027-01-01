@@ -22,7 +22,6 @@ from web.components.content_input import render_version_info
 from web.utils.async_helpers import run_async
 from web.utils.history_persistence import save_web_generation_history
 from web.utils.streamlit_helpers import check_and_warn_selfhost_workflow
-from pixelle_video.config import config_manager
 from pixelle_video.utils.os_util import create_task_output_dir
 
 class ActionTransferPipelineUI(PipelineUI):
@@ -293,8 +292,6 @@ class ActionTransferPipelineUI(PipelineUI):
             st.markdown(f"**{tr('section.video_generation')}**")
 
             # Check configuration
-            if not config_manager.validate():
-                st.warning(tr("settings.not_configured"))
             
             image_assets = video_params.get("image_assets", [])
             video_assets = video_params.get("video_assets", [])
@@ -303,7 +300,6 @@ class ActionTransferPipelineUI(PipelineUI):
             workflow_key = video_params.get("workflow_key")
             api_video_params = video_params.get("api_video_params") or {}
 
-            logger.info(f"  - video_params: {video_params}")
 
             if not video_assets:
                 st.info(tr("action_transfer.assets.video_warning"))
@@ -340,9 +336,6 @@ class ActionTransferPipelineUI(PipelineUI):
 
             # Generate button
             if st.button(tr("btn.generate"), type="primary", use_container_width=True, key="transfer_generate"):
-                if not config_manager.validate():
-                    st.error(tr("settings.not_configured"))
-                    st.stop()
                 
                 progress_bar = st.progress(0)
                 status_text = st.empty()

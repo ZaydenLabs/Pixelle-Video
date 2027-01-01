@@ -721,22 +721,34 @@ def render_style_config(pixelle_video):
                     st.markdown(tr("style.workflow_how"))
 
             source_options = ["runninghub", "selfhost", "api"]
+            if template_media_type == "image":
+                source_options.append("codex")
             default_source_index = 0
             for index, source in enumerate(source_options):
                 if saved_workflow.startswith(f"{source}/"):
                     default_source_index = index
                     break
             source_key = "standard_video_workflow_source" if template_media_type == "video" else "standard_image_workflow_source"
+            if template_media_type == "image" and config_manager.config.codex_image.preferred:
+                default_source_index = source_options.index("codex")
             workflow_source = st.radio(
                 "生成来源" if get_language() == "zh_CN" else "Generation source",
                 source_options,
                 index=default_source_index,
-                format_func=workflow_source_label,
+                format_func=lambda s: "Codex Image Generation" if s == "codex" else workflow_source_label(s),
                 horizontal=True,
                 key=source_key,
                 help=workflow_source_help("快速创作媒体生成" if get_language() == "zh_CN" else "Quick Create media generation"),
             )
 
+            if workflow_source == "codex":
+                from web.components.codex_images import controls
+                settings = controls(frame_template)
+                return dict(tts_inference_mode=tts_mode,
+                            tts_voice=selected_voice if tts_mode == "local" else None,
+                            tts_speed=tts_speed, frame_template=frame_template,
+                            template_params=custom_values_for_video,
+                            media_workflow="codex/image", codex_settings=settings)
             if workflow_source == "api":
                 if template_media_type == "video":
                     workflows = list_api_media_workflows(
@@ -923,6 +935,7 @@ def render_style_config(pixelle_video):
             st.markdown(f"**{tr('section.image')}**")
             st.info("ℹ️ " + tr("image.not_required"))
             st.caption(tr("image.not_required_hint"))
+            st.caption(tr("ci.static"))
             
             # Get media size from template (even though not used, for consistency)
             media_width = st.session_state.get('template_media_width')

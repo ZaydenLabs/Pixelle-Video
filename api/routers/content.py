@@ -19,7 +19,8 @@ Endpoints for generating narrations, image prompts, and titles.
 from fastapi import APIRouter, HTTPException
 from loguru import logger
 
-from api.dependencies import PixelleVideoDep
+from pixelle_video.services.llm_providers.base import ProviderError
+from api.dependencies import provider_http_error, PixelleVideoDep
 from api.schemas.content import (
     NarrationGenerateRequest,
     NarrationGenerateResponse,
@@ -70,6 +71,8 @@ async def generate_narration(
             narrations=narrations
         )
         
+    except ProviderError as e:
+        raise provider_http_error(e) from None
     except Exception as e:
         logger.error(f"Narration generation error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -106,6 +109,8 @@ async def generate_image_prompt(
             image_prompts=image_prompts
         )
         
+    except ProviderError as e:
+        raise provider_http_error(e) from None
     except Exception as e:
         logger.error(f"Image prompt generation error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -140,6 +145,8 @@ async def generate_title_endpoint(
             title=title
         )
         
+    except ProviderError as e:
+        raise provider_http_error(e) from None
     except Exception as e:
         logger.error(f"Title generation error: {e}")
         raise HTTPException(status_code=500, detail=str(e))

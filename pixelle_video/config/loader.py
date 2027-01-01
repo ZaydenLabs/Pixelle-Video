@@ -42,9 +42,8 @@ def load_config_dict(config_path: str = "config.yaml") -> dict:
             data = yaml.safe_load(f) or {}
         logger.info(f"Configuration loaded from {config_path}")
         return data
-    except Exception as e:
-        logger.error(f"Failed to load config: {e}")
-        return {}
+    except (OSError, UnicodeError, yaml.YAMLError):
+        raise ValueError("Cannot read configuration. Check the YAML file.") from None
 
 
 def save_config_dict(config: dict, config_path: str = "config.yaml"):
@@ -55,11 +54,16 @@ def save_config_dict(config: dict, config_path: str = "config.yaml"):
         config: Configuration dictionary
         config_path: Path to config file
     """
-    try:
-        with open(config_path, 'w', encoding='utf-8') as f:
-            yaml.dump(config, f, allow_unicode=True, default_flow_style=False, sort_keys=False)
-        logger.info(f"Configuration saved to {config_path}")
-    except Exception as e:
-        logger.error(f"Failed to save config: {e}")
-        raise
+    from tempfile import NamedTemporaryFile
 
+    target = Path(config_path)
+    temp = None
+    try:
+        with NamedTemporaryFile("w", encoding="utf-8", dir=target.parent, delete=False) as stream:
+            temp = Path(stream.name)
+            yaml.safe_dump(config, stream, allow_unicode=True, sort_keys=False)
+        temp.replace(target)
+        logger.info(f"Configuration saved to {config_path}")
+    finally:
+        if temp is not None:
+            temp.unlink(missing_ok=True)

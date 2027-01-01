@@ -114,12 +114,29 @@ class ConfigManager:
             "model": self.config.llm.model,
         }
     
+    def set_agent_config(self, model: str = "", timeout_s: int = 120):
+        self.update({"llm": {"provider": "codex", "agent_model": model.strip(), "timeout_s": timeout_s}})
+
+    def set_copilot_config(self, model: str = "", timeout_s: int = 300):
+        self.update({
+            "llm": {
+                "provider": "copilot",
+                "copilot_model": model.strip(),
+                "copilot_timeout_s": timeout_s,
+            }
+        })
+
+    def set_antigravity_config(self, model: str = "", timeout_s: int = 300):
+        self.update({"llm": {"provider": "antigravity", "antigravity_model": model.strip(),
+                             "antigravity_timeout_s": timeout_s}})
+
     def set_llm_config(self, api_key: str, base_url: str, model: str):
         """Set LLM configuration"""
         from pixelle_video.utils.llm_util import normalize_openai_base_url
 
         self.update({
             "llm": {
+                "provider": "api",
                 "api_key": api_key,
                 "base_url": normalize_openai_base_url(base_url),
                 "model": model,

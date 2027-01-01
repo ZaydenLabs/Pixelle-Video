@@ -38,169 +38,92 @@ def render_advanced_settings():
             with st.container(border=True):
                 st.markdown(f"**{tr('settings.llm.title')}**")
                 
-                # Quick preset selection
-                from pixelle_video.llm_presets import get_preset_names, get_preset, find_preset_by_base_url_and_model
-                
-                # Custom at the end
-                preset_names = get_preset_names() + ["Custom"]
-                
-                # Get current config
-                current_llm = config_manager.get_llm_config()
-                
-                # Auto-detect which preset matches current config
-                current_preset = find_preset_by_base_url_and_model(
-                    current_llm["base_url"], 
-                    current_llm["model"]
+                cfg = config_manager.config.llm
+                providers = ["api", "codex", "copilot", "antigravity"]
+                provider = st.selectbox(
+                    tr("settings.llm.provider"), providers,
+                    index=providers.index(cfg.provider), key="llm_provider",
+                    format_func=lambda key: {
+                        "api": "OpenAI Compatible API",
+                        "codex": "Codex CLI",
+                        "copilot": "GitHub Copilot CLI",
+                        "antigravity": "Antigravity CLI",
+                    }[key],
                 )
-                
-                # Determine default index based on current config
-                if current_preset:
-                    # Current config matches a preset
-                    default_index = preset_names.index(current_preset)
-                else:
-                    # Current config doesn't match any preset -> Custom
-                    default_index = len(preset_names) - 1
-                
-                selected_preset = st.selectbox(
-                    tr("settings.llm.quick_select"),
-                    options=preset_names,
-                    index=default_index,
-                    help=tr("settings.llm.quick_select_help"),
-                    key="llm_preset_select"
-                )
-                
-                # Auto-fill based on selected preset
-                if selected_preset != "Custom":
-                    # Preset selected
-                    preset_config = get_preset(selected_preset)
-                    
-                    # If user switched to a different preset (not current one), clear API key
-                    # If it's the same as current config, keep API key
-                    if selected_preset == current_preset:
-                        # Same preset as saved config: keep API key
-                        default_api_key = current_llm["api_key"]
-                    else:
-                        # Different preset: use default_api_key if provided (e.g., Ollama), otherwise clear
-                        default_api_key = preset_config.get("default_api_key", "")
-                    
-                    default_base_url = preset_config.get("base_url", "")
-                    default_model = preset_config.get("model", "")
-                    
-                    # Show API key URL if available
-                    if preset_config.get("api_key_url"):
-                        st.markdown(f"🔑 [{tr('settings.llm.get_api_key')}]({preset_config['api_key_url']})")
-                else:
-                    # Custom: show current saved config (if any)
-                    default_api_key = current_llm["api_key"]
-                    default_base_url = current_llm["base_url"]
-                    default_model = current_llm["model"]
-                
-                st.markdown("---")
-                
-                # API Key (use unique key to force refresh when switching preset)
-                llm_api_key = st.text_input(
-                    f"{tr('settings.llm.api_key')} *",
-                    value=default_api_key,
-                    type="password",
-                    help=tr("settings.llm.api_key_help"),
-                    key=f"llm_api_key_input_{selected_preset}"
-                )
-                
-                # Base URL (use unique key based on preset to force refresh)
-                llm_base_url = st.text_input(
-                    f"{tr('settings.llm.base_url')} *",
-                    value=default_base_url,
-                    help=tr("settings.llm.base_url_help"),
-                    key=f"llm_base_url_input_{selected_preset}"
-                )
-                
-                # Model selection with dropdown and load button
-                # Initialize session state for loaded models
-                if "llm_loaded_models" not in st.session_state:
-                    st.session_state.llm_loaded_models = []
-                
-                # Build model options: Custom option + loaded models
-                CUSTOM_MODEL_OPTION = f"✏️ {tr('settings.llm.custom_model')}"
-                model_options = [CUSTOM_MODEL_OPTION] + st.session_state.llm_loaded_models
-                
-                # Determine default selection
-                if default_model in st.session_state.llm_loaded_models:
-                    default_model_index = model_options.index(default_model)
-                else:
-                    # Default model not in loaded list, use custom
-                    default_model_index = 0
-                
-                # Model dropdown with load button on the right
-                model_col, load_col, test_col = st.columns([3, 1, 1])
-                
-                with model_col:
-                    selected_model_option = st.selectbox(
-                        f"{tr('settings.llm.model')} *",
-                        options=model_options,
-                        index=default_model_index,
-                        help=tr("settings.llm.model_help"),
-                        key=f"llm_model_select_{selected_preset}"
+                if provider in {"codex", "copilot", "antigravity"}:
+                    if st.get_option("server.address") not in ("127.0.0.1", "::1"):
+                        st.error(tr("settings.llm.loopback"))
+                        st.stop()
+                if provider == "codex":
+                    from pixelle_video.services.llm_providers.codex import CodexProvider, executable
+                    from pixelle_video.services.llm_providers.base import ProviderError
+                    from web.utils.async_helpers import run_async
+
+                    st.caption(tr("settings.llm.codex_hint"))
+                    try:
+                        executable()
+                        st.success(tr("settings.llm.detected"))
+                    except ProviderError as exc:
+                        st.warning(str(exc))
+                    agent_model = st.text_input(tr("settings.llm.agent_model"), value=cfg.agent_model)
+                    timeout = st.number_input(tr("settings.llm.timeout"), 10, 900, cfg.timeout_s)
+                    if st.button(tr("settings.llm.probe"), key="codex_probe"):
+                        result = run_async(CodexProvider(cfg).probe())
+                        (st.success if result.available else st.error)(result.detail)
+                elif provider == "copilot":
+                    from pixelle_video.services.llm_providers.copilot import CopilotProvider, executable
+                    from pixelle_video.services.llm_providers.base import ProviderError
+                    from web.utils.async_helpers import run_async
+
+                    st.caption(tr("settings.llm.copilot_hint"))
+                    try:
+                        executable()
+                        st.success(tr("settings.llm.copilot_detected"))
+                    except ProviderError as exc:
+                        st.warning(str(exc))
+                    copilot_model = st.text_input(
+                        tr("settings.llm.copilot_model"), value=cfg.copilot_model, key="copilot_model_input"
                     )
-                
-                with load_col:
-                    st.markdown("<div style='height: 28px'></div>", unsafe_allow_html=True)
-                    load_clicked = st.button(
-                        f"🔄 {tr('settings.llm.load_models')}",
-                        help=tr("settings.llm.load_models_help"),
-                        key="load_models_btn",
-                        use_container_width=True
+                    copilot_timeout = st.number_input(
+                        tr("settings.llm.timeout"), 10, 1800, cfg.copilot_timeout_s, key="copilot_timeout_input"
                     )
-                
-                with test_col:
-                    st.markdown("<div style='height: 28px'></div>", unsafe_allow_html=True)
-                    test_clicked = st.button(
-                        f"🔌 {tr('settings.llm.test_connection')}",
-                        help=tr("settings.llm.test_connection_help"),
-                        key="test_llm_connection_btn",
-                        use_container_width=True
-                    )
-                
-                # Handle load models button click
-                if load_clicked:
-                    if llm_api_key and llm_base_url:
-                        try:
-                            from pixelle_video.utils.llm_util import fetch_available_models
-                            with st.spinner(tr("settings.llm.loading_models")):
-                                models = fetch_available_models(llm_api_key, llm_base_url)
-                                st.session_state.llm_loaded_models = models
-                                st.success(tr("settings.llm.models_loaded").replace("{count}", str(len(models))))
-                                safe_rerun()
-                        except Exception as e:
-                            st.error(tr("settings.llm.models_load_failed").replace("{error}", str(e)))
-                    else:
-                        st.warning(tr("status.llm_config_incomplete"))
-                
-                # Handle test connection button click
-                if test_clicked:
-                    if llm_api_key and llm_base_url:
-                        try:
-                            from pixelle_video.utils.llm_util import test_llm_connection
-                            with st.spinner(tr("settings.llm.loading_models")):
-                                success, message, model_count = test_llm_connection(llm_api_key, llm_base_url)
-                                if success:
-                                    st.success(tr("settings.llm.connection_success").replace("{count}", str(model_count)))
-                                else:
-                                    st.error(tr("settings.llm.connection_failed").replace("{error}", message))
-                        except Exception as e:
-                            st.error(tr("settings.llm.connection_failed").replace("{error}", str(e)))
-                    else:
-                        st.warning(tr("status.llm_config_incomplete"))
-                
-                # If custom option selected, show text input for custom model name
-                if selected_model_option == CUSTOM_MODEL_OPTION:
-                    llm_model = st.text_input(
-                        tr("settings.llm.custom_model_input"),
-                        value=default_model,
-                        help=tr("settings.llm.model_help"),
-                        key=f"llm_custom_model_input_{selected_preset}"
-                    )
+                    if st.button(tr("settings.llm.copilot_probe"), key="copilot_probe"):
+                        test_config = cfg.model_copy(update={
+                            "provider": "copilot",
+                            "copilot_model": copilot_model.strip(),
+                            "copilot_timeout_s": int(copilot_timeout),
+                        })
+                        result = run_async(CopilotProvider(test_config).probe())
+                        (st.success if result.available else st.error)(result.detail)
+                elif provider == "antigravity":
+                    from pixelle_video.services.llm_providers.antigravity import AntigravityProvider, check_login
+                    from pixelle_video.services.llm_providers.base import ProviderError
+                    from web.utils.async_helpers import run_async
+
+                    st.caption(tr("settings.llm.antigravity_hint"))
+                    try:
+                        run_async(check_login())
+                        st.success(tr("settings.llm.antigravity_ready"))
+                    except ProviderError as exc:
+                        st.warning(str(exc))
+                    agy_model = st.text_input(
+                        tr("settings.llm.antigravity_model"), value=cfg.antigravity_model,
+                        key="antigravity_model_input"
+                    ).strip()
+                    agy_timeout = int(st.number_input(
+                        tr("settings.llm.timeout"), 10, 1800, cfg.antigravity_timeout_s,
+                        key="antigravity_timeout_input"
+                    ))
+                    if st.button(tr("settings.llm.antigravity_probe"), key="antigravity_probe"):
+                        test_config = cfg.model_copy(update={"provider": "antigravity",
+                            "antigravity_model": agy_model, "antigravity_timeout_s": agy_timeout})
+                        result = run_async(AntigravityProvider(test_config).probe())
+                        (st.success if result.available else st.error)(result.detail)
                 else:
-                    llm_model = selected_model_option
+                    llm_api_key, llm_base_url, llm_model = _api_fields()
+                if provider != cfg.provider:
+                    st.warning(tr("settings.llm.pending"))
+
         
         # ====================================================================
         # Column 2: ComfyUI Settings
@@ -437,7 +360,13 @@ def render_advanced_settings():
             if st.button(tr("btn.save_config"), use_container_width=True, key="save_config_btn"):
                 try:
                     # Validate and save LLM configuration
-                    if not (llm_api_key and llm_base_url and llm_model):
+                    if provider == "codex":
+                        config_manager.set_agent_config(agent_model, int(timeout))
+                    elif provider == "copilot":
+                        config_manager.set_copilot_config(copilot_model, int(copilot_timeout))
+                    elif provider == "antigravity":
+                        config_manager.set_antigravity_config(agy_model, agy_timeout)
+                    elif not (llm_api_key and llm_base_url and llm_model):
                         st.error(tr("status.llm_config_incomplete"))
                     else:
                         config_manager.set_llm_config(llm_api_key, llm_base_url, llm_model)
@@ -481,12 +410,12 @@ def render_advanced_settings():
                     })
                     
                     # Only save to file if LLM config is valid
-                    if llm_api_key and llm_base_url and llm_model:
+                    if provider in {"codex", "copilot", "antigravity"} or (llm_api_key and llm_base_url and llm_model):
                         config_manager.save()
                         st.success(tr("status.config_saved"))
                         safe_rerun()
                 except Exception as e:
-                    st.error(f"{tr('status.save_failed')}: {str(e)}")
+                    st.error(tr("status.save_failed"))
         
         with col2:
             if st.button(tr("btn.reset_config"), use_container_width=True, key="reset_config_btn"):
@@ -496,3 +425,170 @@ def render_advanced_settings():
                 config_manager.save()
                 st.success(tr("status.config_reset"))
                 safe_rerun()
+
+
+def _api_fields():
+    # Quick preset selection
+    from pixelle_video.llm_presets import get_preset_names, get_preset, find_preset_by_base_url_and_model
+
+    # Custom at the end
+    preset_names = get_preset_names() + ["Custom"]
+
+    # Get current config
+    current_llm = config_manager.get_llm_config()
+
+    # Auto-detect which preset matches current config
+    current_preset = find_preset_by_base_url_and_model(
+        current_llm["base_url"],
+        current_llm["model"]
+    )
+
+    # Determine default index based on current config
+    if current_preset:
+        # Current config matches a preset
+        default_index = preset_names.index(current_preset)
+    else:
+        # Current config doesn't match any preset -> Custom
+        default_index = len(preset_names) - 1
+
+    selected_preset = st.selectbox(
+        tr("settings.llm.quick_select"),
+        options=preset_names,
+        index=default_index,
+        help=tr("settings.llm.quick_select_help"),
+        key="llm_preset_select"
+    )
+
+    # Auto-fill based on selected preset
+    if selected_preset != "Custom":
+        # Preset selected
+        preset_config = get_preset(selected_preset)
+
+        # If user switched to a different preset (not current one), clear API key
+        # If it's the same as current config, keep API key
+        if selected_preset == current_preset:
+            # Same preset as saved config: keep API key
+            default_api_key = current_llm["api_key"]
+        else:
+            # Different preset: use default_api_key if provided (e.g., Ollama), otherwise clear
+            default_api_key = preset_config.get("default_api_key", "")
+
+        default_base_url = preset_config.get("base_url", "")
+        default_model = preset_config.get("model", "")
+
+        # Show API key URL if available
+        if preset_config.get("api_key_url"):
+            st.markdown(f"🔑 [{tr('settings.llm.get_api_key')}]({preset_config['api_key_url']})")
+    else:
+        # Custom: show current saved config (if any)
+        default_api_key = current_llm["api_key"]
+        default_base_url = current_llm["base_url"]
+        default_model = current_llm["model"]
+
+    st.markdown("---")
+
+    # API Key (use unique key to force refresh when switching preset)
+    llm_api_key = st.text_input(
+        f"{tr('settings.llm.api_key')} *",
+        value=default_api_key,
+        type="password",
+        help=tr("settings.llm.api_key_help"),
+        key=f"llm_api_key_input_{selected_preset}"
+    )
+
+    # Base URL (use unique key based on preset to force refresh)
+    llm_base_url = st.text_input(
+        f"{tr('settings.llm.base_url')} *",
+        value=default_base_url,
+        help=tr("settings.llm.base_url_help"),
+        key=f"llm_base_url_input_{selected_preset}"
+    )
+
+    # Model selection with dropdown and load button
+    # Initialize session state for loaded models
+    if "llm_loaded_models" not in st.session_state:
+        st.session_state.llm_loaded_models = []
+
+    # Build model options: Custom option + loaded models
+    CUSTOM_MODEL_OPTION = f"✏️ {tr('settings.llm.custom_model')}"
+    model_options = [CUSTOM_MODEL_OPTION] + st.session_state.llm_loaded_models
+
+    # Determine default selection
+    if default_model in st.session_state.llm_loaded_models:
+        default_model_index = model_options.index(default_model)
+    else:
+        # Default model not in loaded list, use custom
+        default_model_index = 0
+
+    # Model dropdown with load button on the right
+    model_col, load_col, test_col = st.columns([3, 1, 1])
+
+    with model_col:
+        selected_model_option = st.selectbox(
+            f"{tr('settings.llm.model')} *",
+            options=model_options,
+            index=default_model_index,
+            help=tr("settings.llm.model_help"),
+            key=f"llm_model_select_{selected_preset}"
+        )
+
+    with load_col:
+        st.markdown("<div style='height: 28px'></div>", unsafe_allow_html=True)
+        load_clicked = st.button(
+            f"🔄 {tr('settings.llm.load_models')}",
+            help=tr("settings.llm.load_models_help"),
+            key="load_models_btn",
+            use_container_width=True
+        )
+
+    with test_col:
+        st.markdown("<div style='height: 28px'></div>", unsafe_allow_html=True)
+        test_clicked = st.button(
+            f"🔌 {tr('settings.llm.test_connection')}",
+            help=tr("settings.llm.test_connection_help"),
+            key="test_llm_connection_btn",
+            use_container_width=True
+        )
+
+    # Handle load models button click
+    if load_clicked:
+        if llm_api_key and llm_base_url:
+            try:
+                from pixelle_video.utils.llm_util import fetch_available_models
+                with st.spinner(tr("settings.llm.loading_models")):
+                    models = fetch_available_models(llm_api_key, llm_base_url)
+                    st.session_state.llm_loaded_models = models
+                    st.success(tr("settings.llm.models_loaded").replace("{count}", str(len(models))))
+                    safe_rerun()
+            except Exception as e:
+                st.error(tr("settings.llm.models_load_failed").replace("{error}", str(e)))
+        else:
+            st.warning(tr("status.llm_config_incomplete"))
+
+    # Handle test connection button click
+    if test_clicked:
+        if llm_api_key and llm_base_url:
+            try:
+                from pixelle_video.utils.llm_util import test_llm_connection
+                with st.spinner(tr("settings.llm.loading_models")):
+                    success, message, model_count = test_llm_connection(llm_api_key, llm_base_url)
+                    if success:
+                        st.success(tr("settings.llm.connection_success").replace("{count}", str(model_count)))
+                    else:
+                        st.error(tr("settings.llm.connection_failed").replace("{error}", message))
+            except Exception as e:
+                st.error(tr("settings.llm.connection_failed").replace("{error}", str(e)))
+        else:
+            st.warning(tr("status.llm_config_incomplete"))
+
+    # If custom option selected, show text input for custom model name
+    if selected_model_option == CUSTOM_MODEL_OPTION:
+        llm_model = st.text_input(
+            tr("settings.llm.custom_model_input"),
+            value=default_model,
+            help=tr("settings.llm.model_help"),
+            key=f"llm_custom_model_input_{selected_preset}"
+        )
+    else:
+        llm_model = selected_model_option
+    return llm_api_key, llm_base_url, llm_model

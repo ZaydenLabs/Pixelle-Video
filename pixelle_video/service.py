@@ -295,7 +295,9 @@ class PixelleVideoCore:
                 )
             
             pipeline_instance = self.pipelines[pipeline]
-            return await pipeline_instance(text=text, **kwargs)
+            from pixelle_video.services.llm_providers import provider_scope
+            with provider_scope():
+                return await pipeline_instance(text=text, **kwargs)
         
         return generate_video_wrapper
     
