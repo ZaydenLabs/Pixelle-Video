@@ -1,0 +1,7 @@
+# Preserve publisher license files byte for byte on Windows checkouts.
+notices/*.txt -text whitespace=cr-at-eol
+# These hash-pinned publisher originals also contain trailing spaces or blank lines.
+notices/codicons-LICENSE.txt whitespace=cr-at-eol,-blank-at-eol
+notices/liblzma-xz-5.2.5.txt whitespace=cr-at-eol,-blank-at-eof
+notices/streamlit-1.53.1-LICENSE.txt whitespace=cr-at-eol,-blank-at-eof
+notices/streamlit-1.53.1-NOTICES.txt whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof

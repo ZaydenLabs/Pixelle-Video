@@ -1,0 +1,15 @@
+{
+  "policy": "maintainer-verified",
+  "reviewed": "2027-01-02",
+  "version": "1.58.0",
+  "revision": "1208",
+  "browser_version": "145.0.7632.6",
+  "platform": "win64",
+  "download_url": "https://storage.googleapis.com/chrome-for-testing-public/145.0.7632.6/win64/chrome-headless-shell-win64.zip",
+  "generation": "1768364909668034",
+  "bytes": 114056639,
+  "md5_base64": "C7A/EXVw6y5PT2O7YmfJ0w==",
+  "crc32c_base64": "uxKNtg==",
+  "sha256": "839500db9e1b0865961ce8b05134ba3d3d71b82be5dec236d6c87ecd93e082cd",
+  "tree": "b293b5700ae5fc1bed45963fe7b59c904335a88304a522a1f9ba7ff51156e376"
+}
