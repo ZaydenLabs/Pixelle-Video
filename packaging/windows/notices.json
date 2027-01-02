@@ -1,0 +1,36 @@
+{
+  "python": "3.14.11",
+  "packages": {
+    "loguru": "0.7.3",
+    "py-key-value-aio": "0.3.0",
+    "py-key-value-shared": "0.3.0",
+    "pyarrow": "23.0.0",
+    "streamlit": "1.53.1",
+    "playwright": "1.58.0"
+  },
+  "files": {
+    "codicons-LICENSE-CODE.txt": "9906940f61b1f0b533fa7d99baf55178b2808fbe113ea51dfbfad8572ccd5f2b",
+    "codicons-LICENSE.txt": "af5e030844efddbc7ab00dcfea8b019703753d4d9f5172d727c533a492aec665",
+    "expat-CPython-3.14.11.txt": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87",
+    "katex-fonts.txt": "874a42c15f5588d5ac7b91874391fbe4a6b07bd09a89d31d580db8c0aa8127fa",
+    "libffi-3.4.4-LICENSE.txt": "2c9c2acb9743e6b007b91350475308aee44691d96aa20eacef8e199988c8c388",
+    "liblzma-xz-5.2.5.txt": "bcb02973ef6e87ea73d331b3a80df7748407f17efdb784b61b47e0e610d3bb5c",
+    "libtommath-tcl-9.0.5.txt": "2fa64b163659f41965c9815882a8296d3d03ff546b76153e11445f9bdecf955a",
+    "loguru-0.7.3-LICENSE.txt": "b35d026cc7aca9d5859a02eb87ddf7a386a24c986838651bd1f283f94e003327",
+    "mpdecimal-4.0.0.txt": "2713324211652ce4a60e6e21e54f9dc3004299e591b0933a352f1a89c5fb53c2",
+    "openssl-3.5.10-LICENSE.txt": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+    "py-key-value-0.3.0-LICENSE.txt": "d09dfd49388d9bff8ecf258700abebbd77d25da2903cd21f362e074f242a1601",
+    "pyarrow-23.0.0-LICENSE.txt": "23fc45dce1769d9ddf4aac4d6cdaf3f7f0d14fcc4d930dd0d4afbefa2ea3322a",
+    "pyarrow-23.0.0-NOTICE.txt": "c946470d6b024c77feebdfb686bf92a828402c0ffc27c769bca7d8bef08e1db7",
+    "streamlit-1.53.1-LICENSE.txt": "c95bae1d1ce0235ecccd3560b772ec1efb97f348a79f0fbe0a634f0c2ccefe2c",
+    "streamlit-1.53.1-Material-Icons.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "streamlit-1.53.1-NOTICES.txt": "e4e0f804f37a6c03c7a70340696098ca429a25b5e78d28c36be0ccbcaf21faf0",
+    "streamlit-1.53.1-Open-Iconic.txt": "29d4c03ea5ae62e216f61b04718540fd4c9960dfb6dff3e2f666ffc9591775ab",
+    "streamlit-1.53.1-Source-Code.txt": "0b2c3168605cb4f3ba54cf3cf2003f67ff894c66484c75702007f23eda92c353",
+    "streamlit-1.53.1-Source-Sans.txt": "937d1985d2d6d003b6efdfa47e098b96c69d55395175f154d7f56410c942f978",
+    "streamlit-1.53.1-Source-Serif.txt": "c21d7293d87b6d7ab1d0229a2f55b77f33a7613a6a4e66f6693d68d7d8d09464",
+    "streamlit-1.53.1-fzy.txt": "4f13fd12e890f80db67d2cc489b5f982e7713434c2ed3987b7e6ad05211a79b2",
+    "streamlit-1.53.1-react-bootstrap.txt": "a803369620c2ac8331204b0425405f8df2e1b8e4724f3fbd834c98625153500c",
+    "zlib-ng-2.2.5.txt": "6c9f0d975b41afaa34d22f55bb8986ce69e5cb7ad327cb2b28820cd425edf5ee"
+  }
+}

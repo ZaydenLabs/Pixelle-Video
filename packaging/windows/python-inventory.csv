@@ -1,0 +1,146 @@
+Distribution,Version,Declared or file license summary,Review,Evidence relative to site-packages,Publisher metadata
+aiofiles,25.1.0,Apache-2.0,review notices,aiofiles-25.1.0.dist-info/licenses/LICENSE | aiofiles-25.1.0.dist-info/licenses/NOTICE,https://pypi.org/project/aiofiles/25.1.0/
+aiohappyeyeballs,2.6.1,PSF-2.0,review notices,aiohappyeyeballs-2.6.1.dist-info/LICENSE,https://pypi.org/project/aiohappyeyeballs/2.6.1/
+aiohttp,3.13.3,Apache-2.0 AND MIT,review notices,aiohttp-3.13.3.dist-info/licenses/LICENSE.txt | aiohttp-3.13.3.dist-info/licenses/vendor/llhttp/LICENSE,https://pypi.org/project/aiohttp/3.13.3/
+aiosignal,1.4.0,Apache 2.0,review notices,aiosignal-1.4.0.dist-info/licenses/LICENSE,https://pypi.org/project/aiosignal/1.4.0/
+altair,6.0.0,BSD-3-Clause (LICENSE),review notices,altair-6.0.0.dist-info/licenses/LICENSE,https://pypi.org/project/altair/6.0.0/
+annotated-doc,0.0.4,MIT,review notices,annotated_doc-0.0.4.dist-info/licenses/LICENSE,https://pypi.org/project/annotated-doc/0.0.4/
+annotated-types,0.7.0,MIT,review notices,annotated_types-0.7.0.dist-info/licenses/LICENSE,https://pypi.org/project/annotated-types/0.7.0/
+anyio,4.12.1,MIT,review notices,anyio-4.12.1.dist-info/licenses/LICENSE,https://pypi.org/project/anyio/4.12.1/
+attrs,25.4.0,MIT,review notices,attrs-25.4.0.dist-info/licenses/LICENSE,https://pypi.org/project/attrs/25.4.0/
+Authlib,1.6.6,BSD-3-Clause,review notices,authlib-1.6.6.dist-info/licenses/LICENSE,https://pypi.org/project/Authlib/1.6.6/
+beartype,0.22.9,MIT,review notices,beartype-0.22.9.dist-info/licenses/LICENSE,https://pypi.org/project/beartype/0.22.9/
+beautifulsoup4,4.14.3,MIT,review notices,beautifulsoup4-4.14.3.dist-info/licenses/AUTHORS | beautifulsoup4-4.14.3.dist-info/licenses/LICENSE,https://pypi.org/project/beautifulsoup4/4.14.3/
+blinker,1.9.0,MIT,review notices,blinker-1.9.0.dist-info/LICENSE.txt,https://pypi.org/project/blinker/1.9.0/
+cachetools,6.2.5,MIT,review notices,cachetools-6.2.5.dist-info/licenses/LICENSE,https://pypi.org/project/cachetools/6.2.5/
+certifi,2026.1.4,MPL-2.0,review notices + special review,certifi-2026.1.4.dist-info/licenses/LICENSE,https://pypi.org/project/certifi/2026.1.4/
+cffi,2.0.0,MIT,review notices,cffi-2.0.0.dist-info/licenses/AUTHORS | cffi-2.0.0.dist-info/licenses/LICENSE,https://pypi.org/project/cffi/2.0.0/
+charset-normalizer,3.4.4,MIT,review notices,charset_normalizer-3.4.4.dist-info/licenses/LICENSE,https://pypi.org/project/charset-normalizer/3.4.4/
+click,8.3.1,BSD-3-Clause,review notices,click-8.3.1.dist-info/licenses/LICENSE.txt,https://pypi.org/project/click/8.3.1/
+cloudpickle,3.1.2,BSD-3-Clause,review notices,cloudpickle-3.1.2.dist-info/licenses/LICENSE,https://pypi.org/project/cloudpickle/3.1.2/
+colorama,0.4.6,BSD License,review notices,colorama-0.4.6.dist-info/licenses/LICENSE.txt,https://pypi.org/project/colorama/0.4.6/
+comfykit,0.1.12,MIT,review notices,comfykit-0.1.12.dist-info/licenses/LICENSE,https://pypi.org/project/comfykit/0.1.12/
+cryptography,46.0.3,Apache-2.0 OR BSD-3-Clause,review notices,cryptography-46.0.3.dist-info/licenses/LICENSE | cryptography-46.0.3.dist-info/licenses/LICENSE.APACHE | cryptography-46.0.3.dist-info/licenses/LICENSE.BSD,https://pypi.org/project/cryptography/46.0.3/
+cyclopts,4.5.1,Apache-2.0,review notices,cyclopts-4.5.1.dist-info/licenses/LICENSE,https://pypi.org/project/cyclopts/4.5.1/
+dashscope,1.25.17,Apache 2.0,review notices,dashscope-1.25.17.dist-info/licenses/LICENSE,https://pypi.org/project/dashscope/1.25.17/
+decorator,4.4.2,new BSD License,review notices,decorator-4.4.2.dist-info/LICENSE.txt,https://pypi.org/project/decorator/4.4.2/
+diskcache,5.6.3,Apache 2.0,review notices,diskcache-5.6.3.dist-info/LICENSE,https://pypi.org/project/diskcache/5.6.3/
+distro,1.9.0,"Apache License, Version 2.0",review notices,distro-1.9.0.dist-info/LICENSE,https://pypi.org/project/distro/1.9.0/
+dnspython,2.8.0,ISC,review notices,dnspython-2.8.0.dist-info/licenses/LICENSE,https://pypi.org/project/dnspython/2.8.0/
+docstring_parser,0.17.0,MIT,review notices,docstring_parser-0.17.0.dist-info/licenses/LICENSE.md,https://pypi.org/project/docstring_parser/0.17.0/
+docutils,0.22.4,"Public Domain, BSD License, GNU General Public License (GPL)",review notices + special review,docutils-0.22.4.dist-info/licenses/COPYING.rst | docutils-0.22.4.dist-info/licenses/licenses/BSD-0-Clause.rst | docutils-0.22.4.dist-info/licenses/licenses/BSD-2-Clause.rst | docutils-0.22.4.dist-info/licenses/licenses/gpl-3-0.txt,https://pypi.org/project/docutils/0.22.4/
+edge-tts,7.4.3,LGPL-3.0-only AND MIT,review notices + special review,edge_tts-7.4.3.dist-info/licenses/gpl-3.0.txt | edge_tts-7.4.3.dist-info/licenses/LICENSE,https://pypi.org/project/edge-tts/7.4.3/
+email-validator,2.3.0,Unlicense,review notices,email_validator-2.3.0.dist-info/licenses/LICENSE,https://pypi.org/project/email-validator/2.3.0/
+exceptiongroup,1.3.1,MIT,review notices,exceptiongroup-1.3.1.dist-info/licenses/LICENSE,https://pypi.org/project/exceptiongroup/1.3.1/
+fakeredis,2.33.0,BSD-3-Clause,review notices,fakeredis-2.33.0.dist-info/licenses/LICENSE,https://pypi.org/project/fakeredis/2.33.0/
+fastapi,0.128.0,MIT,review notices,fastapi-0.128.0.dist-info/licenses/LICENSE,https://pypi.org/project/fastapi/0.128.0/
+fastmcp,2.14.4,Apache-2.0,review notices,fastmcp-2.14.4.dist-info/licenses/LICENSE,https://pypi.org/project/fastmcp/2.14.4/
+ffmpeg-python,0.2.0,Apache-2.0 (LICENSE),review notices,ffmpeg_python-0.2.0.dist-info/LICENSE,https://pypi.org/project/ffmpeg-python/0.2.0/
+frozenlist,1.8.0,Apache-2.0,review notices,frozenlist-1.8.0.dist-info/licenses/LICENSE,https://pypi.org/project/frozenlist/1.8.0/
+future,1.0.0,MIT,review notices,future-1.0.0.dist-info/LICENSE.txt,https://pypi.org/project/future/1.0.0/
+gitdb,4.0.12,BSD License,review notices,gitdb-4.0.12.dist-info/AUTHORS | gitdb-4.0.12.dist-info/LICENSE,https://pypi.org/project/gitdb/4.0.12/
+GitPython,3.1.46,BSD-3-Clause,review notices,gitpython-3.1.46.dist-info/licenses/AUTHORS | gitpython-3.1.46.dist-info/licenses/LICENSE,https://pypi.org/project/GitPython/3.1.46/
+greenlet,3.4.0,MIT AND PSF-2.0,review notices,greenlet-3.4.0.dist-info/licenses/LICENSE | greenlet-3.4.0.dist-info/licenses/LICENSE.PSF,https://pypi.org/project/greenlet/3.4.0/
+h11,0.16.0,MIT,review notices,h11-0.16.0.dist-info/licenses/LICENSE.txt,https://pypi.org/project/h11/0.16.0/
+httpcore,1.0.9,BSD-3-Clause,review notices,httpcore-1.0.9.dist-info/licenses/LICENSE.md,https://pypi.org/project/httpcore/1.0.9/
+httptools,0.7.1,MIT,review notices,httptools-0.7.1.dist-info/licenses/LICENSE,https://pypi.org/project/httptools/0.7.1/
+httpx,0.28.1,BSD-3-Clause,review notices,httpx-0.28.1.dist-info/licenses/LICENSE.md,https://pypi.org/project/httpx/0.28.1/
+httpx-sse,0.4.3,MIT,review notices,httpx_sse-0.4.3.dist-info/licenses/LICENSE,https://pypi.org/project/httpx-sse/0.4.3/
+idna,3.11,BSD-3-Clause,review notices,idna-3.11.dist-info/licenses/LICENSE.md,https://pypi.org/project/idna/3.11/
+ImageIO,2.37.2,BSD-2-Clause,review notices,imageio-2.37.2.dist-info/licenses/LICENSE,https://pypi.org/project/ImageIO/2.37.2/
+imageio-ffmpeg,0.6.0,BSD-2-Clause,review notices + special review,imageio_ffmpeg-0.6.0.dist-info/LICENSE,https://pypi.org/project/imageio-ffmpeg/0.6.0/
+importlib_metadata,8.7.1,Apache-2.0,review notices,importlib_metadata-8.7.1.dist-info/licenses/LICENSE,https://pypi.org/project/importlib_metadata/8.7.1/
+jaraco.classes,3.4.0,MIT,review notices,jaraco.classes-3.4.0.dist-info/LICENSE,https://pypi.org/project/jaraco.classes/3.4.0/
+jaraco.context,6.1.0,MIT,review notices,jaraco_context-6.1.0.dist-info/licenses/LICENSE,https://pypi.org/project/jaraco.context/6.1.0/
+jaraco.functools,4.4.0,MIT,review notices,jaraco_functools-4.4.0.dist-info/licenses/LICENSE,https://pypi.org/project/jaraco.functools/4.4.0/
+Jinja2,3.1.6,BSD License,review notices,jinja2-3.1.6.dist-info/licenses/LICENSE.txt,https://pypi.org/project/Jinja2/3.1.6/
+jiter,0.12.0,MIT,review notices,jiter-0.12.0.dist-info/licenses/LICENSE,https://pypi.org/project/jiter/0.12.0/
+jsonref,1.1.0,MIT,review notices,jsonref-1.1.0.dist-info/licenses/LICENSE,https://pypi.org/project/jsonref/1.1.0/
+jsonschema,4.26.0,MIT,review notices,jsonschema-4.26.0.dist-info/licenses/COPYING,https://pypi.org/project/jsonschema/4.26.0/
+jsonschema-path,0.3.4,Apache-2.0,review notices,jsonschema_path-0.3.4.dist-info/LICENSE,https://pypi.org/project/jsonschema-path/0.3.4/
+jsonschema-specifications,2025.9.1,MIT,review notices,jsonschema_specifications-2025.9.1.dist-info/licenses/COPYING,https://pypi.org/project/jsonschema-specifications/2025.9.1/
+keyring,25.7.0,MIT,review notices,keyring-25.7.0.dist-info/licenses/LICENSE,https://pypi.org/project/keyring/25.7.0/
+loguru,0.7.3,MIT,supplement in THIRD-PARTY-NOTICES.md for next build,,https://pypi.org/project/loguru/0.7.3/
+lupa,2.6,MIT style,review notices,lupa-2.6.dist-info/licenses/LICENSE.txt,https://pypi.org/project/lupa/2.6/
+markdown-it-py,4.0.0,MIT,review notices,markdown_it_py-4.0.0.dist-info/licenses/LICENSE | markdown_it_py-4.0.0.dist-info/licenses/LICENSE.markdown-it,https://pypi.org/project/markdown-it-py/4.0.0/
+MarkupSafe,3.0.3,BSD-3-Clause,review notices,markupsafe-3.0.3.dist-info/licenses/LICENSE.txt,https://pypi.org/project/MarkupSafe/3.0.3/
+mcp,1.26.0,MIT,review notices,mcp-1.26.0.dist-info/licenses/LICENSE,https://pypi.org/project/mcp/1.26.0/
+mdurl,0.1.2,MIT,review notices,mdurl-0.1.2.dist-info/LICENSE,https://pypi.org/project/mdurl/0.1.2/
+more-itertools,10.8.0,MIT,review notices,more_itertools-10.8.0.dist-info/licenses/LICENSE,https://pypi.org/project/more-itertools/10.8.0/
+moviepy,1.0.3,MIT,review notices,moviepy-1.0.3.dist-info/licenses/LICENCE.txt,https://pypi.org/project/moviepy/1.0.3/
+multidict,6.7.1,Apache License 2.0,review notices,multidict-6.7.1.dist-info/licenses/LICENSE,https://pypi.org/project/multidict/6.7.1/
+narwhals,2.15.0,MIT,review notices,narwhals-2.15.0.dist-info/licenses/LICENSE.md,https://pypi.org/project/narwhals/2.15.0/
+numpy,2.4.1,BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0,review notices + special review,numpy-2.4.1.dist-info/licenses/LICENSE.txt | numpy-2.4.1.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt | numpy-2.4.1.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING | numpy-2.4.1.dist-info/licenses/numpy/_core/src/highway/LICENSE | numpy-2.4.1.dist-info/licenses/numpy/_core/src/multiarray/dragon4_LICENSE.txt | numpy-2.4.1.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md | numpy-2.4.1.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE | numpy-2.4.1.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md | numpy-2.4.1.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt | numpy-2.4.1.dist-info/licenses/numpy/ma/LICENSE | numpy-2.4.1.dist-info/licenses/numpy/random/LICENSE.md | numpy-2.4.1.dist-info/licenses/numpy/random/src/distributions/LICENSE.md | numpy-2.4.1.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md | numpy-2.4.1.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md | numpy-2.4.1.dist-info/licenses/numpy/random/src/philox/LICENSE.md | numpy-2.4.1.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md | numpy-2.4.1.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md,https://pypi.org/project/numpy/2.4.1/
+openai,2.15.0,Apache-2.0,review notices,openai-2.15.0.dist-info/licenses/LICENSE,https://pypi.org/project/openai/2.15.0/
+openapi-pydantic,0.5.1,MIT,review notices,openapi_pydantic-0.5.1.dist-info/LICENSE,https://pypi.org/project/openapi-pydantic/0.5.1/
+opentelemetry-api,1.39.1,Apache-2.0,review notices,opentelemetry_api-1.39.1.dist-info/licenses/LICENSE,https://pypi.org/project/opentelemetry-api/1.39.1/
+opentelemetry-exporter-prometheus,0.60b1,Apache-2.0,review notices,opentelemetry_exporter_prometheus-0.60b1.dist-info/licenses/LICENSE,https://pypi.org/project/opentelemetry-exporter-prometheus/0.60b1/
+opentelemetry-instrumentation,0.60b1,Apache-2.0,review notices,opentelemetry_instrumentation-0.60b1.dist-info/licenses/LICENSE,https://pypi.org/project/opentelemetry-instrumentation/0.60b1/
+opentelemetry-sdk,1.39.1,Apache-2.0,review notices,opentelemetry_sdk-1.39.1.dist-info/licenses/LICENSE,https://pypi.org/project/opentelemetry-sdk/1.39.1/
+opentelemetry-semantic-conventions,0.60b1,Apache-2.0,review notices,opentelemetry_semantic_conventions-0.60b1.dist-info/licenses/LICENSE,https://pypi.org/project/opentelemetry-semantic-conventions/0.60b1/
+packaging,26.0,Apache-2.0 OR BSD-2-Clause,review notices,packaging-26.0.dist-info/licenses/LICENSE | packaging-26.0.dist-info/licenses/LICENSE.APACHE | packaging-26.0.dist-info/licenses/LICENSE.BSD,https://pypi.org/project/packaging/26.0/
+pandas,2.3.3,BSD-3-Clause,review notices,pandas-2.3.3.dist-info/LICENSE,https://pypi.org/project/pandas/2.3.3/
+pathable,0.4.4,Apache-2.0,review notices,pathable-0.4.4.dist-info/LICENSE,https://pypi.org/project/pathable/0.4.4/
+pathvalidate,3.3.1,MIT,review notices,pathvalidate-3.3.1.dist-info/licenses/LICENSE,https://pypi.org/project/pathvalidate/3.3.1/
+pillow,11.3.0,MIT-CMU,review notices + special review,pillow-11.3.0.dist-info/licenses/LICENSE,https://pypi.org/project/pillow/11.3.0/
+platformdirs,4.5.1,MIT,review notices,platformdirs-4.5.1.dist-info/licenses/LICENSE,https://pypi.org/project/platformdirs/4.5.1/
+playwright,1.58.0,Apache-2.0,review notices + special review,playwright-1.58.0.dist-info/licenses/LICENSE,https://pypi.org/project/playwright/1.58.0/
+proglog,0.1.12,MIT,review notices,proglog-0.1.12.dist-info/licenses/LICENSE,https://pypi.org/project/proglog/0.1.12/
+prometheus_client,0.24.1,Apache-2.0 AND BSD-2-Clause,review notices,prometheus_client-0.24.1.dist-info/licenses/LICENSE | prometheus_client-0.24.1.dist-info/licenses/NOTICE,https://pypi.org/project/prometheus_client/0.24.1/
+propcache,0.4.1,Apache-2.0,review notices,propcache-0.4.1.dist-info/licenses/LICENSE | propcache-0.4.1.dist-info/licenses/NOTICE,https://pypi.org/project/propcache/0.4.1/
+protobuf,6.33.4,3-Clause BSD License,review notices,protobuf-6.33.4.dist-info/LICENSE,https://pypi.org/project/protobuf/6.33.4/
+py-key-value-aio,0.3.0,Apache Software License,supplement in THIRD-PARTY-NOTICES.md for next build,,https://pypi.org/project/py-key-value-aio/0.3.0/
+py-key-value-shared,0.3.0,Apache Software License,supplement in THIRD-PARTY-NOTICES.md for next build,,https://pypi.org/project/py-key-value-shared/0.3.0/
+pyarrow,23.0.0,Apache-2.0,supplement in THIRD-PARTY-NOTICES.md for next build + special review,,https://pypi.org/project/pyarrow/23.0.0/
+pycparser,3.0,BSD-3-Clause,review notices,pycparser-3.0.dist-info/licenses/LICENSE,https://pypi.org/project/pycparser/3.0/
+pydantic,2.12.5,MIT,review notices,pydantic-2.12.5.dist-info/licenses/LICENSE,https://pypi.org/project/pydantic/2.12.5/
+pydantic_core,2.41.5,MIT,review notices,pydantic_core-2.41.5.dist-info/licenses/LICENSE,https://pypi.org/project/pydantic_core/2.41.5/
+pydantic-settings,2.12.0,MIT,review notices,pydantic_settings-2.12.0.dist-info/licenses/LICENSE,https://pypi.org/project/pydantic-settings/2.12.0/
+pydeck,0.9.1,Apache License 2.0,review notices,pydeck-0.9.1.dist-info/LICENSE.txt,https://pypi.org/project/pydeck/0.9.1/
+pydocket,0.16.6,MIT,review notices,pydocket-0.16.6.dist-info/licenses/LICENSE,https://pypi.org/project/pydocket/0.16.6/
+pyee,13.0.1,MIT,review notices,pyee-13.0.1.dist-info/licenses/LICENSE,https://pypi.org/project/pyee/13.0.1/
+Pygments,2.19.2,BSD-2-Clause,review notices,pygments-2.19.2.dist-info/licenses/AUTHORS | pygments-2.19.2.dist-info/licenses/LICENSE,https://pypi.org/project/Pygments/2.19.2/
+PyJWT,2.10.1,MIT,review notices,PyJWT-2.10.1.dist-info/AUTHORS.rst | PyJWT-2.10.1.dist-info/LICENSE,https://pypi.org/project/PyJWT/2.10.1/
+pyperclip,1.11.0,BSD,review notices,pyperclip-1.11.0.dist-info/licenses/AUTHORS.txt | pyperclip-1.11.0.dist-info/licenses/LICENSE.txt,https://pypi.org/project/pyperclip/1.11.0/
+python-dateutil,2.9.0.post0,BSD-3-Clause with Apache-2.0 option for portions (see LICENSE),review notices,python_dateutil-2.9.0.post0.dist-info/LICENSE,https://pypi.org/project/python-dateutil/2.9.0.post0/
+python-dotenv,1.2.1,BSD-3-Clause,review notices,python_dotenv-1.2.1.dist-info/licenses/LICENSE,https://pypi.org/project/python-dotenv/1.2.1/
+python-json-logger,4.0.0,BSD-2-Clause License,review notices,python_json_logger-4.0.0.dist-info/licenses/LICENSE | python_json_logger-4.0.0.dist-info/licenses/NOTICE,https://pypi.org/project/python-json-logger/4.0.0/
+python-multipart,0.0.22,Apache-2.0,review notices,python_multipart-0.0.22.dist-info/licenses/LICENSE.txt,https://pypi.org/project/python-multipart/0.0.22/
+pytz,2025.2,MIT,review notices,pytz-2025.2.dist-info/LICENSE.txt,https://pypi.org/project/pytz/2025.2/
+pywin32,311,PSF,check outside dist-info,,https://pypi.org/project/pywin32/311/
+pywin32-ctypes,0.2.3,BSD-3-Clause,review notices,pywin32_ctypes-0.2.3.dist-info/LICENSE.txt,https://pypi.org/project/pywin32-ctypes/0.2.3/
+PyYAML,6.0.3,MIT,review notices,pyyaml-6.0.3.dist-info/licenses/LICENSE,https://pypi.org/project/PyYAML/6.0.3/
+redis,7.1.0,MIT,review notices,redis-7.1.0.dist-info/licenses/LICENSE,https://pypi.org/project/redis/7.1.0/
+referencing,0.36.2,MIT,review notices,referencing-0.36.2.dist-info/licenses/COPYING,https://pypi.org/project/referencing/0.36.2/
+requests,2.32.5,Apache-2.0,review notices,requests-2.32.5.dist-info/licenses/LICENSE,https://pypi.org/project/requests/2.32.5/
+rich,14.3.1,MIT,review notices,rich-14.3.1.dist-info/LICENSE,https://pypi.org/project/rich/14.3.1/
+rich-rst,1.3.2,MIT,review notices,rich_rst-1.3.2.dist-info/licenses/LICENSE,https://pypi.org/project/rich-rst/1.3.2/
+rpds-py,0.30.0,MIT,review notices,rpds_py-0.30.0.dist-info/licenses/LICENSE,https://pypi.org/project/rpds-py/0.30.0/
+shellingham,1.5.4,ISC License,review notices,shellingham-1.5.4.dist-info/LICENSE,https://pypi.org/project/shellingham/1.5.4/
+six,1.17.0,MIT,review notices,six-1.17.0.dist-info/LICENSE,https://pypi.org/project/six/1.17.0/
+smmap,5.0.2,BSD-3-Clause,review notices,smmap-5.0.2.dist-info/LICENSE,https://pypi.org/project/smmap/5.0.2/
+sniffio,1.3.1,MIT OR Apache-2.0,review notices,sniffio-1.3.1.dist-info/LICENSE | sniffio-1.3.1.dist-info/LICENSE.APACHE2 | sniffio-1.3.1.dist-info/LICENSE.MIT,https://pypi.org/project/sniffio/1.3.1/
+sortedcontainers,2.4.0,Apache 2.0,review notices,sortedcontainers-2.4.0.dist-info/LICENSE,https://pypi.org/project/sortedcontainers/2.4.0/
+soupsieve,2.8.3,MIT,review notices,soupsieve-2.8.3.dist-info/licenses/LICENSE.md,https://pypi.org/project/soupsieve/2.8.3/
+sse-starlette,3.2.0,BSD-3-Clause,review notices,sse_starlette-3.2.0.dist-info/licenses/AUTHORS | sse_starlette-3.2.0.dist-info/licenses/LICENSE,https://pypi.org/project/sse-starlette/3.2.0/
+starlette,0.50.0,BSD-3-Clause,review notices,starlette-0.50.0.dist-info/licenses/LICENSE.md,https://pypi.org/project/starlette/0.50.0/
+streamlit,1.53.1,Apache License 2.0,supplement in THIRD-PARTY-NOTICES.md for next build + special review,,https://pypi.org/project/streamlit/1.53.1/
+tabulate,0.9.0,MIT,review notices,tabulate-0.9.0.dist-info/LICENSE,https://pypi.org/project/tabulate/0.9.0/
+tenacity,9.1.2,Apache 2.0,review notices,tenacity-9.1.2.dist-info/licenses/LICENSE,https://pypi.org/project/tenacity/9.1.2/
+toml,0.10.2,MIT,review notices,toml-0.10.2.dist-info/LICENSE,https://pypi.org/project/toml/0.10.2/
+tornado,6.5.4,Apache-2.0,review notices,tornado-6.5.4.dist-info/licenses/LICENSE,https://pypi.org/project/tornado/6.5.4/
+tqdm,4.67.1,MPL-2.0 AND MIT,review notices + special review,tqdm-4.67.1.dist-info/LICENCE,https://pypi.org/project/tqdm/4.67.1/
+typer,0.21.1,MIT,review notices,typer-0.21.1.dist-info/licenses/LICENSE,https://pypi.org/project/typer/0.21.1/
+typing_extensions,4.15.0,PSF-2.0,review notices,typing_extensions-4.15.0.dist-info/licenses/LICENSE,https://pypi.org/project/typing_extensions/4.15.0/
+typing-inspection,0.4.2,MIT,review notices,typing_inspection-0.4.2.dist-info/licenses/LICENSE,https://pypi.org/project/typing-inspection/0.4.2/
+tzdata,2025.3,Apache-2.0,review notices,tzdata-2025.3.dist-info/licenses/LICENSE | tzdata-2025.3.dist-info/licenses/licenses/LICENSE_APACHE,https://pypi.org/project/tzdata/2025.3/
+urllib3,2.6.3,MIT,review notices,urllib3-2.6.3.dist-info/licenses/LICENSE.txt,https://pypi.org/project/urllib3/2.6.3/
+uvicorn,0.40.0,BSD-3-Clause,review notices,uvicorn-0.40.0.dist-info/licenses/LICENSE.md,https://pypi.org/project/uvicorn/0.40.0/
+watchdog,6.0.0,Apache-2.0,review notices,watchdog-6.0.0.dist-info/AUTHORS | watchdog-6.0.0.dist-info/COPYING | watchdog-6.0.0.dist-info/LICENSE,https://pypi.org/project/watchdog/6.0.0/
+watchfiles,1.1.1,MIT,review notices,watchfiles-1.1.1.dist-info/licenses/LICENSE,https://pypi.org/project/watchfiles/1.1.1/
+websocket-client,1.9.0,Apache-2.0,review notices,websocket_client-1.9.0.dist-info/licenses/LICENSE,https://pypi.org/project/websocket-client/1.9.0/
+websockets,16.0,BSD-3-Clause,review notices,websockets-16.0.dist-info/licenses/LICENSE,https://pypi.org/project/websockets/16.0/
+win32_setctime,1.2.0,MIT license,review notices,win32_setctime-1.2.0.dist-info/LICENSE,https://pypi.org/project/win32_setctime/1.2.0/
+wrapt,1.17.3,BSD,review notices,wrapt-1.17.3.dist-info/licenses/LICENSE,https://pypi.org/project/wrapt/1.17.3/
+yarl,1.22.0,Apache-2.0,review notices,yarl-1.22.0.dist-info/licenses/LICENSE | yarl-1.22.0.dist-info/licenses/NOTICE,https://pypi.org/project/yarl/1.22.0/
+zipp,3.23.0,MIT,review notices,zipp-3.23.0.dist-info/licenses/LICENSE,https://pypi.org/project/zipp/3.23.0/
